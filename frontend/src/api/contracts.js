@@ -1998,6 +1998,7 @@ export const imports = {
           category,
           customerName: name,
           customerPhone: r.customerPhone,
+          customerPhone2: r.customerPhone2 || '',
           aptName: String(r.aptName || '').trim(),
           dong: r.dong,
           ho: r.ho,

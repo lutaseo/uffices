@@ -1,5 +1,5 @@
 // 신화탄성 계약서 엑셀(등록용 시트) 한 줄 → 계약 등록 자료
-//   제목 줄: 계약일 · 아파트 · 동 · 호 · 타입 · 고객명 · 연락처 · 제품 · 시공장소 · 품질보증 · 구역 · 정가
+//   제목 줄: 계약일 · 아파트 · 동 · 호 · 타입 · 고객명 · 연락처 · 연락처②(선택) · 제품 · 시공장소 · 품질보증 · 구역 · 정가
 //            · 곰팡이방지 · AS보장 · 최종금액 · 계약금 · 계약금결제 · 후기페이백 · 할인내용 · 메모
 //   금액은 원 단위(900000) 또는 만원 단위(90)도 받음 — 1000 보다 작으면 만원으로 봄
 import { PAINT_PLACES, MOLD_ROOMS, PAYMENT_METHODS } from '../constants.js';
@@ -36,7 +36,8 @@ export function mapPaintRow(r) {
     ho: get('호', '호수').replace(/호$/, ''),
     aptType: get('타입'),
     customerName: get('고객명', '고객'),
-    customerPhone: get('연락처', '전화번호'),
+    customerPhone: get('연락처', '연락처①', '전화번호'),
+    customerPhone2: get('연락처②', '연락처2'),
     product: get('제품', '제품명'),
     places: PAINT_PLACES.filter((p) => get('시공장소').includes(p)),
     warranty: get('품질보증', 'AS기간'),

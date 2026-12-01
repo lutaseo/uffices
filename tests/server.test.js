@@ -2211,7 +2211,7 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   await sup.ok('auth', 'login', 'super', 'super-test-1234');
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
   const row = {
-    contractDate: '2026-11-20', aptName: '호반써밋 연희공원', dong: '107', ho: '1705', aptType: '84A', customerName: '엑셀고객', customerPhone: '010-7474-0001',
+    contractDate: '2026-11-20', aptName: '호반써밋 연희공원', dong: '107', ho: '1705', aptType: '84A', customerName: '엑셀고객', customerPhone: '010-7474-0001', customerPhone2: '010-7474-0002',
     product: '에코그리트', places: ['베란다', '세탁실'], warranty: '13년', zone: '4구역', price: 900000, molds: ['드레스룸', '펜트리'],
     asCoverage: true, finalAmount: 640000, deposit: 50000, depositMethod: '카드', reviewPayback: true, discountReason: '업그레이드 + 현장할인', memo: '비밀유지',
   };
@@ -2233,6 +2233,7 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   assert.equal(c.asCoverage, true);
   assert.equal(c.reviewPayback, true);
   assert.equal(c.dong, '107');
+  assert.equal(c.customerPhone2, '010-7474-0002', '연락처②');
   const again = await admin.ok('imports', 'paintContracts', [row]);
   assert.equal(again.created, 0);
   assert.equal(again.skipped, 1, '같은 계약일·연락처·고객명은 건너뜀');
