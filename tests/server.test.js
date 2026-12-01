@@ -2237,6 +2237,8 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   const again = await admin.ok('imports', 'paintContracts', [row]);
   assert.equal(again.created, 0);
   assert.equal(again.skipped, 1, '같은 계약일·연락처·고객명은 건너뜀');
+  const twin = await admin.ok('imports', 'paintContracts', [{ ...row, ho: '1706' }]);
+  assert.equal(twin.created, 1, '같은 분이 다른 집을 계약하면 따로 등록');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 

@@ -1964,7 +1964,7 @@ export const imports = {
   // 신화탄성 손글씨 계약서를 옮긴 엑셀 → 계약 일괄 등록 (기능 paintImport + paintContract, 업체 관리자)
   //   한 줄 = 계약 1건: 제품 1줄(시공장소·품질보증·구역·정가) + 곰팡이방지(드레스룸·펜트리, 0원 서비스 줄)
   //   실계약금 = 최종금액(할인으로 맞춤), 계약금은 입금 1건으로, 후기 페이백·AS 보장 체크
-  //   같은 계약일·연락처·고객명이 이미 있으면 건너뜀 (같은 파일을 다시 올려도 중복 안 됨)
+  //   같은 계약일·연락처·고객명·동·호가 이미 있으면 건너뜀 (같은 파일을 다시 올려도 중복 안 됨)
   async paintContracts(rows = []) {
     const { db, user } = authorizeImport(await authorize('contract.create'));
     requireFeature(db, user, 'paintImport');
@@ -1973,13 +1973,15 @@ export const imports = {
     const brands = company.brands?.length ? company.brands : [company.name];
     const cats = companyCategories(company);
     const result = { created: 0, skipped: 0, errors: [] };
-    const keyOf = (date, phone, name) => `${date}|${digitsOnly(phone)}|${String(name || '').replace(/\s+/g, '')}`;
-    const seen = new Set(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => keyOf(c.contractDate, c.customerPhone, c.customerName)));
+    // 같은 계약: 계약일·연락처·고객명·현장(동·호) — 한 분이 두 집을 계약해도 따로 등록
+    const bare = (v) => String(v || '').replace(/\s+/g, '');
+    const keyOf = (date, phone, name, dong, ho) => `${date}|${digitsOnly(phone)}|${bare(name)}|${bare(dong)}|${bare(ho)}`;
+    const seen = new Set(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => keyOf(c.contractDate, c.customerPhone, c.customerName, c.dong, c.ho)));
     const won0 = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0));
     rows.slice(0, IMPORT_BATCH_MAX).forEach((r) => {
       const name = String(r.customerName || '').trim();
       try {
-        const key = keyOf(r.contractDate, r.customerPhone, name);
+        const key = keyOf(r.contractDate, r.customerPhone, name, r.dong, r.ho);
         if (seen.has(key)) {
           result.skipped += 1;
           return;
