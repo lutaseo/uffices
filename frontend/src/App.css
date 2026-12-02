@@ -5,17 +5,28 @@
   box-sizing: border-box;
 }
 
+/* 글꼴: 나눔고딕으로 통일 — 입력칸·버튼·고르기 칸도 같은 글꼴 (브라우저 기본 굴림체가 섞이지 않게) */
+:root {
+  --app-font: "Nanum Gothic", "나눔고딕", NanumGothic, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Malgun Gothic", Arial, sans-serif;
+  font-family: var(--app-font);
   background: #f4f6fb;
+}
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: inherit;
 }
 
 .app-container {
   min-height: 100vh;
   background-color: #f4f6fb;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--app-font);
 }
 
 /* 상단 헤더 메뉴바 */
@@ -4352,7 +4363,6 @@ input[type='month'] {
 
 .gw-word-key {
   min-width: 90px;
-  font-family: monospace;
   color: #475569;
 }
 
