@@ -2299,7 +2299,16 @@ test('[신화탄성] 계약서 화면 등록(paintContract): 꺼지면 막힘, �
   assert.equal(got.reviewPayback, true);
   assert.equal(got.dong, '114');
   assert.match(got.discountReason, /박람회 선착순/);
+  assert.equal(got.paintDoc, true, '신화탄성 양식으로 쓴 계약 표시');
   await sup.ok('companies', 'update', good.id, { features: {} });
+  // 기능을 꺼도 그 계약은 신화탄성 양식 그대로 (표시 유지, 고객 서명 화면도 같은 양식)
+  await admin.ok('contracts', 'update', c.id, { ...got, memo: '기능 끈 뒤 수정' });
+  const kept = await admin.ok('contracts', 'get', c.id);
+  assert.equal(kept.paintDoc, true, '기능을 끄고 수정해도 양식 고정');
+  assert.equal(kept.lineItems[0].warranty, '13년', '신화탄성 칸 값도 그대로');
+  const link = await admin.ok('contracts', 'requestSign', c.id);
+  const page = await client().ok('esign', 'getByToken', link.token);
+  assert.equal(page.contract.paintDoc, true, '고객 서명 화면도 신화탄성 양식');
 });
 
 test('[신화탄성] 등록 전 고객 서명(paintContract): 꺼지면 막힘, 켜면 서명완료로 등록되고 계약서 보기에서 서명 그림이 나옴', async () => {
