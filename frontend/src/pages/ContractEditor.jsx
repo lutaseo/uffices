@@ -640,6 +640,7 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
                       );
                     })}
                     <span className="sub-text">(시공선택 목록에 함께 들어갑니다)</span>
+                    {currentHasFeature('moldNote') && <input className="input-text" style={{ flex: 1, minWidth: 180 }} value={form.moldNote || ''} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="곰팡이방지 비고 (예: 신발장 추가)" />}
                   </div>
                   <div className="inline-fields" style={{ marginTop: 6 }}>
                     <label className="radio-item">

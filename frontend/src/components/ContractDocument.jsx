@@ -368,6 +368,7 @@ function PaintDocument({ list, company, showAmount, showStatus }) {
                   {box(lines.some((l) => l.name === moldLineName(room)))} {room} {manwon(lines.find((l) => l.name === moldLineName(room))?.unitPrice || MOLD_PRICE)}
                 </span>
               ))}
+              {list.find((c) => c.moldNote)?.moldNote && <span className="paint-mold-note">비고: {list.find((c) => c.moldNote).moldNote}</span>}
             </td>
           </tr>
           <tr>
