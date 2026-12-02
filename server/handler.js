@@ -153,7 +153,7 @@ const READ_ONLY = new Set([
 // 트래픽 절약: 자주 불리는 가벼운 요청은 필요한 업체 표만 읽음 (나머지는 계약 등 전체)
 //   여기 적은 함수가 다른 표를 쓰게 바뀌면 목록도 함께 고쳐야 합니다.
 // 운영자가 특정 업체(args[0])의 자료를 읽고 쓰는 요청
-const SUPER_COMPANY_CALLS = new Set(['contracts.sampleAdd', 'contracts.sampleClear']);
+const SUPER_COMPANY_CALLS = new Set(['contracts.sampleAdd', 'contracts.sampleClear', 'companies.renameBrand']);
 // 수정 로그를 남기지 않는 요청 (시연용 샘플)
 
 const LIGHT_TABLES = {

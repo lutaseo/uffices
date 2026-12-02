@@ -361,6 +361,7 @@ function SuperAdminView() {
           )}
           <Row label="브랜드">
             <input className="input-text full" placeholder="쉼표로 구분 (예: 더좋은집, 더스타트)" value={companyForm.brands} onChange={(e) => setCompanyForm({ ...companyForm, brands: e.target.value })} />
+            {companyForm.id && <BrandRename company={list.find((x) => x.id === companyForm.id)} onDone={(c) => { setCompanyForm({ ...companyForm, brands: c.brands.join(', ') }); load(); }} />}
           </Row>
           <Row label="시공 구분">
             <CategoryEditor value={companyForm.categories || []} onChange={(categories) => setCompanyForm({ ...companyForm, categories })} />
@@ -728,6 +729,50 @@ function CategoryEditor({ value, onChange }) {
         <button type="button" className="btn-link" onClick={() => onChange([...CATEGORIES])}>기본값으로</button>
       </div>
       <div className="sub-text">▲▼ 로 순서를 바꾸면 계약 등록의 [구분] 칸이 이 순서로 나옵니다. 뺀 구분의 예전 계약은 그대로 남습니다.</div>
+    </div>
+  );
+}
+
+// 브랜드 이름 바꾸기 (오타 고치기): 업체 브랜드 · 계약조건 · 그 브랜드로 등록된 계약을 한 번에 바꿈
+function BrandRename({ company, onDone }) {
+  const brands = company?.brands || [];
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!company || !brands.length) return null;
+  const run = async () => {
+    const old = from || brands[0];
+    if (!to.trim()) return alert('새 브랜드 이름을 입력해 주세요.');
+    if (!window.confirm(`브랜드 '${old}' → '${to.trim()}'\n이 업체 브랜드 목록과 '${old}'로 등록된 계약이 모두 바뀝니다. 바꿀까요?`)) return;
+    setBusy(true);
+    try {
+      const r = await companyApi.renameBrand(company.id, old, to);
+      alert(`브랜드 이름을 바꿨습니다. (계약 ${r.contracts}건)`);
+      setTo('');
+      setFrom('');
+      onDone(r.company);
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="inline-fields" style={{ marginTop: 6 }}>
+      <span className="sub-text">이름 바꾸기:</span>
+      <select className="input-text" value={from || brands[0]} onChange={(e) => setFrom(e.target.value)}>
+        {brands.map((b) => (
+          <option key={b} value={b}>
+            {b}
+          </option>
+        ))}
+      </select>
+      →
+      <input className="input-text" placeholder="새 이름" value={to} onChange={(e) => setTo(e.target.value)} maxLength={30} />
+      <button type="button" className="btn-outline-action" onClick={run} disabled={busy}>
+        {busy ? '바꾸는 중…' : '바꾸기'}
+      </button>
+      <span className="sub-text">(그 브랜드로 등록된 계약도 함께 바뀜)</span>
     </div>
   );
 }

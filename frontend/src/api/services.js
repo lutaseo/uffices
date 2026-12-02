@@ -337,6 +337,34 @@ export const companies = {
     return clone(c);
   },
 
+  // 브랜드 이름 바꾸기 (운영자 전용): 업체 브랜드 목록 · 계약조건 · 그 브랜드로 등록된 계약을 한 번에 (오타 고치기 등)
+  async renameBrand(id, from, to) {
+    const { db, user } = await session();
+    if (user.role !== ROLES.SUPER) throw new ApiError('권한이 없습니다.', 'FORBIDDEN');
+    const c = db.companies.find((x) => x.id === Number(id));
+    if (!c) throw new ApiError('업체를 찾을 수 없습니다.', 'NOT_FOUND');
+    const oldName = String(from || '').trim();
+    const newName = String(to || '').trim().slice(0, 30);
+    if (!newName) throw new ApiError('새 브랜드 이름을 입력해 주세요.');
+    if (/[,]/.test(newName)) throw new ApiError('브랜드 이름에는 쉼표를 쓸 수 없습니다.');
+    const brands = c.brands?.length ? c.brands : [c.name];
+    if (!brands.includes(oldName)) throw new ApiError('이 업체에 없는 브랜드입니다.');
+    if (oldName === newName) throw new ApiError('바꿀 이름이 지금 이름과 같습니다.');
+    c.brands = [...new Set(brands.map((b) => (b === oldName ? newName : b)))];
+    if (c.contractTerms?.[oldName] && !c.contractTerms[newName]) {
+      c.contractTerms[newName] = c.contractTerms[oldName];
+      delete c.contractTerms[oldName];
+    }
+    let count = 0;
+    for (const k of db.contracts) {
+      if (k.companyId !== c.id || k.brand !== oldName) continue;
+      k.brand = newName;
+      count += 1;
+    }
+    saveDb(db);
+    return { company: clone(c), contracts: count };
+  },
+
   // ---------------- 계약조건 (운영자 전용) ----------------
   // 업체별 · 브랜드별 지금 계약서에 쓰이는 조건 (입력 안 했으면 예전 고정 조건 또는 기본 조건)
   async termsSettings() {

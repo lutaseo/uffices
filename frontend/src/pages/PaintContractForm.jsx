@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { navigate, setLeaveGuard } from '../router.js';
 import AptSearchInput from '../components/AptSearchInput.jsx';
 import MoneyInput from '../components/MoneyInput.jsx';
-import { MOLD_PRICE, MOLD_ROOMS, PAINT_PLACES, PAINT_STYLE_CATEGORIES, REVIEW_PAYBACK, WARRANTY_YEARS, contractTermsFor, currentCategories, currentHasFeature } from '../constants.js';
+import { MOLD_PRICE, MOLD_ROOMS, PAINT_PLACES, PAINT_STYLE_CATEGORIES, REVIEW_PAYBACK, WARRANTY_YEARS, PAINT_ZONES, contractTermsFor, currentCategories, currentHasFeature } from '../constants.js';
 import { today } from '../utils/date.js';
 import { won } from '../utils/format.js';
 
@@ -187,7 +187,14 @@ export default function PaintContractForm({ onClose }) {
                   <MoneyInput value={row.price} onChange={(v) => setProduct(i, 'price', v)} className="pf-input money" />
                 </td>
                 <td>
-                  <input className="pf-input" value={row.zone} onChange={(e) => setProduct(i, 'zone', e.target.value)} placeholder="4구역" />
+                  <select className="pf-input" value={row.zone} onChange={(e) => setProduct(i, 'zone', e.target.value)} aria-label={`${p.name} 구역`}>
+                    <option value="">선택</option>
+                    {PAINT_ZONES.map((z) => (
+                      <option key={z} value={z}>
+                        {z}
+                      </option>
+                    ))}
+                  </select>
                 </td>
               </tr>
             );

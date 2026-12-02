@@ -12,6 +12,8 @@ export const PAINT_STYLE_CATEGORIES = ['탄성', '페인트'];
 export const PAINT_PLACES = ['베란다', '대피실', '세탁실', '실외기실'];
 // 품질보증 A/S 기간 선택 (1년 ~ 20년)
 export const WARRANTY_YEARS = Array.from({ length: 20 }, (_, i) => `${i + 1}년`);
+// 비고(구역) 선택 (1구역 ~ 5구역)
+export const PAINT_ZONES = Array.from({ length: 5 }, (_, i) => `${i + 1}구역`);
 export const MOLD_PREFIX = '곰팡이방지 살균시공';
 export const MOLD_ROOMS = ['드레스룸', '펜트리'];
 export const MOLD_PRICE = 150000;

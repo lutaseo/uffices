@@ -2370,6 +2370,23 @@ test('[신화탄성] 기능 하나로 합침: 예전 이름(paintForm 등)만 �
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
+test('브랜드 이름 바꾸기(운영자): 업체 브랜드·계약조건·그 브랜드 계약을 한 번에, 운영자만', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const oldBrand = good.brands[0];
+  const k = await admin.ok('contracts', 'create', { ...base, brand: oldBrand, customerName: '브랜드고객', customerPhone: '010-6161-0001' });
+  assert.equal((await admin('companies', 'renameBrand', good.id, oldBrand, '오타고침')).status, 403, '업체 관리자는 못 함');
+  assert.equal((await sup('companies', 'renameBrand', good.id, '없는브랜드', '새이름')).status, 400);
+  const r = await sup.ok('companies', 'renameBrand', good.id, oldBrand, '오타고침');
+  assert.ok(r.contracts >= 1, '바뀐 계약 수');
+  assert.ok(r.company.brands.includes('오타고침') && !r.company.brands.includes(oldBrand));
+  assert.equal((await admin.ok('contracts', 'get', k.id)).brand, '오타고침', '계약 브랜드도 바뀜');
+  await admin.ok('contracts', 'update', k.id, { ...(await admin.ok('contracts', 'get', k.id)), memo: '바뀐 브랜드로 수정' });
+  await sup.ok('companies', 'renameBrand', good.id, '오타고침', oldBrand); // 원래대로
+  assert.equal((await admin.ok('contracts', 'get', k.id)).brand, oldBrand);
+});
+
 test('업체별 따로 저장(parallelSave): 두 업체가 동시에 계약을 만들어도 번호가 겹치지 않고 번호표가 맞음', async () => {
   const other = client();
   await other.ok('auth', 'login', 'otheradmin', 'other1234', 'other-co');
