@@ -2309,6 +2309,19 @@ test('[신화탄성] 계약서 화면 등록(paintContract): 꺼지면 막힘, �
   const link = await admin.ok('contracts', 'requestSign', c.id);
   const page = await client().ok('esign', 'getByToken', link.token);
   assert.equal(page.contract.paintDoc, true, '고객 서명 화면도 신화탄성 양식');
+  // 고객확인 페이지: 기능이 꺼져 있으면 일반 화면 (양식 자료 없음)
+  const cust = client();
+  const offView = (await cust.ok('customerApp', 'login', 'thegood', '양식고객', '010-5322-8823')).contracts.find((x) => x.id === c.id);
+  assert.equal(offView.paintDoc, undefined, '기능 꺼짐: 고객확인 페이지는 일반 화면');
+  await sup.ok('companies', 'update', good.id, { features: { paintContract: true } });
+  const me = await cust.ok('customerApp', 'me');
+  const onView = me.contracts.find((x) => x.id === c.id);
+  assert.equal(onView.paintDoc.lineItems[0].warranty, '13년', '기능 켜짐: 고객확인 페이지에 신화탄성 양식 자료');
+  assert.equal(onView.paintDoc.moldNote, '신발장 추가');
+  assert.equal(onView.paintDoc.engineerNote, undefined, '내부 메모는 보내지 않음');
+  assert.equal(onView.paintDoc.history, undefined, '변경이력은 보내지 않음');
+  assert.equal(me.company.features.paintContract, true, '업체 정보 칸(양식 하단)도 함께');
+  await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
 test('[신화탄성] 등록 전 고객 서명(paintContract): 꺼지면 막힘, 켜면 서명완료로 등록되고 계약서 보기에서 서명 그림이 나옴', async () => {

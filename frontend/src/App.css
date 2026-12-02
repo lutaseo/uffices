@@ -4290,6 +4290,8 @@ input[type='month'] {
   color: #b91c1c;
 }
 
+.cust-paint-doc { overflow-x: auto; margin: 10px 0; }
+.cust-paint-doc .contract-doc { min-width: 560px; }
 .cust-table {
   width: 100%;
   border-collapse: collapse;
