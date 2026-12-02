@@ -2211,7 +2211,7 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   await sup.ok('auth', 'login', 'super', 'super-test-1234');
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
   const row = {
-    contractDate: '2026-11-20', aptName: '호반써밋 연희공원', dong: '107', ho: '1705', aptType: '84A', customerName: '엑셀고객', customerPhone: '010-7474-0001',
+    contractDate: '2026-11-20', aptName: '호반써밋 연희공원', dong: '107', ho: '1705', aptType: '84A', customerName: '엑셀고객', customerPhone: '010-7474-0001', customerPhone2: '010-7474-0002',
     product: '에코그리트', places: ['베란다', '세탁실'], warranty: '13년', zone: '4구역', price: 900000, molds: ['드레스룸', '펜트리'],
     asCoverage: true, finalAmount: 640000, deposit: 50000, depositMethod: '카드', reviewPayback: true, discountReason: '업그레이드 + 현장할인', memo: '비밀유지',
   };
@@ -2233,9 +2233,12 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   assert.equal(c.asCoverage, true);
   assert.equal(c.reviewPayback, true);
   assert.equal(c.dong, '107');
+  assert.equal(c.customerPhone2, '010-7474-0002', '연락처②');
   const again = await admin.ok('imports', 'paintContracts', [row]);
   assert.equal(again.created, 0);
   assert.equal(again.skipped, 1, '같은 계약일·연락처·고객명은 건너뜀');
+  const twin = await admin.ok('imports', 'paintContracts', [{ ...row, ho: '1706' }]);
+  assert.equal(twin.created, 1, '같은 분이 다른 집을 계약하면 따로 등록');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
@@ -2263,6 +2266,38 @@ test('자료 기억해 두기(dbCache): 다른 서버가 DB 를 직접 고치거
   const b = await admin.ok('contracts', 'create', { ...base, customerName: '기억끔', customerPhone: '010-7575-1002' });
   await getPool().query(`UPDATE contracts SET data = jsonb_set(data, '{memo}', '"끈 상태"') WHERE id = $1`, [b.id]);
   assert.equal((await admin.ok('contracts', 'get', b.id)).memo, '끈 상태');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});
+
+test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜면 제품·시공장소·곰팡이방지·최종금액·계약금·연락처②로 계약, 계약서는 신화탄성 양식', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const form = {
+    aptName: '화양 스타힐스', dong: '114', ho: '2204', customerName: '양식고객', customerPhone: '010-5322-8823', customerPhone2: '070-8686-4360',
+    products: [{ name: '에코그리트', selected: true, places: ['베란다', '대피실', '세탁실', '실외기실'], warranty: '13년', price: '900000', zone: '4구역' }, { name: '그리트스톤', selected: false, price: '800000' }],
+    molds: ['드레스룸', '펜트리'], asCoverage: true, voucher: true, reviewDiscount: true, event: '박람회 선착순 10% + 업그레이드 10만원',
+    finalAmount: '660000', depositMethod: '계좌이체', deposit: '10000', reviewPayback: true, contractDate: '2026-09-07', category: '탄성',
+  };
+  const off = await admin('contracts', 'createPaint', form);
+  assert.equal(off.status, 403, '기능이 꺼지면 막힘');
+  await sup.ok('companies', 'update', good.id, { features: { paintForm: true } });
+  const noPick = await admin('contracts', 'createPaint', { ...form, products: [{ name: '에코그리트', selected: false, price: '900000' }] });
+  assert.equal(noPick.status, 400, '제품 선택 없으면 안내');
+  const c = await admin.ok('contracts', 'createPaint', form);
+  const got = await admin.ok('contracts', 'get', c.id);
+  assert.equal(got.lineItems[0].name, '에코그리트');
+  assert.deepEqual(got.lineItems[0].places, ['베란다', '대피실', '세탁실', '실외기실'], 'paintForm 만 켜도 시공장소 저장');
+  assert.equal(got.lineItems[0].warranty, '13년');
+  assert.equal(got.lineItems.length, 3, '곰팡이방지 2줄');
+  assert.equal(got.totalAmount, 900000);
+  assert.equal(got.totalAmount - got.discount, 660000, '실계약금 = 금액');
+  assert.equal(got.payments[0].amount, 10000);
+  assert.equal(got.customerPhone2, '070-8686-4360');
+  assert.equal(got.asCoverage, true);
+  assert.equal(got.reviewPayback, true);
+  assert.equal(got.dong, '114');
+  assert.match(got.discountReason, /박람회 선착순/);
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 

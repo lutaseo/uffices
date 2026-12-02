@@ -212,6 +212,7 @@ const SLIM_CALLS = new Set(['contracts.list', 'contracts.listCached', 'reports.c
 const FOCUS_CALLS = new Set([
   'contracts.get',
   'contracts.create',
+  'contracts.createPaint',
   'contracts.update',
   'contracts.updateSchedule',
   'contracts.setAs',
@@ -229,7 +230,7 @@ const FOCUS_CALLS = new Set([
   'contracts.asPhotos',
   'contracts.addAsPhotos',
 ]);
-const focusOf = (name, args) => (name === 'contracts.create' ? [] : [].concat(args[0]).map(Number).filter((x) => Number.isSafeInteger(x)));
+const focusOf = (name, args) => (name === 'contracts.create' || name === 'contracts.createPaint' ? [] : [].concat(args[0]).map(Number).filter((x) => Number.isSafeInteger(x)));
 
 const STATUS = { UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404 };
 // 저장 줄 서기(잠금) 최대 대기 — 기본 15초 (시험에서만 짧게: DB_LOCK_TIMEOUT=1s)

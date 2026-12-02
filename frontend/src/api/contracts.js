@@ -16,6 +16,8 @@ import {
   COMPANY_DOC_FIELDS,
   PAINT_PLACES,
   PAINT_STYLE_CATEGORIES,
+  paintStyleOn,
+  MOLD_ROOMS,
   moldLineName,
   ESIGN_STATUS,
   MAX_SCHEDULE_STEPS,
@@ -149,7 +151,7 @@ function assertSchedulesAssignable(db, user, schedules, prev = [], contractId) {
 function normalizeContractInput(db, user, data, existing) {
   const company = db.companies.find((c) => c.id === user.companyId);
   const brands = company.brands?.length ? company.brands : [company.name];
-  const paint = hasFeature(company, 'paintContract'); // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백)
+  const paint = paintStyleOn(company); // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백)
 
   // 계약자명은 등록 후 수정 불가
   const customerName = existing ? existing.customerName : String(data.customerName || '').trim();
@@ -582,6 +584,52 @@ export const contracts = {
     const view = contractView(c, user, db);
     if (c.esign?.signature) view.esign.signature = c.esign.signature;
     return view;
+  },
+
+  // 신화탄성 계약서 화면(기능 paintForm)에서 등록 — 종이 계약서 칸 그대로 받아 계약으로 만듦
+  //   제품 하나 선택(시공장소·품질보증·금액·구역) + 곰팡이방지(서비스 0원 줄) + AS 보장 + 최종 금액(할인으로 맞춤) + 계약금 + 후기 페이백
+  async createPaint(f = {}) {
+    const { db, user } = await authorize('contract.create');
+    requireFeature(db, user, 'paintForm');
+    const company = companyOf(db, user);
+    const cats = companyCategories(company);
+    const money = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d]/g, '')) || 0));
+    const pick = (Array.isArray(f.products) ? f.products : []).find((p) => p && p.selected);
+    if (!pick || !String(pick.name || '').trim()) throw new ApiError('제품을 선택해 주세요.');
+    const price = money(pick.price);
+    if (!price) throw new ApiError('선택한 제품의 금액을 입력해 주세요.');
+    const final = String(f.finalAmount ?? '').trim() === '' ? price : money(f.finalAmount);
+    if (final > price) throw new ApiError('최종 금액이 기본 시공 금액보다 큽니다.');
+    const deposit = money(f.deposit);
+    if (deposit > final) throw new ApiError('계약금이 최종 금액보다 큽니다.');
+    const brands = company.brands?.length ? company.brands : [company.name];
+    const category = cats.includes(f.category) ? f.category : cats.find((c) => PAINT_STYLE_CATEGORIES.includes(c)) || cats[0];
+    const reasons = [f.voucher && '상품권 2만원', f.reviewDiscount && '카페·단톡방 계약후기 2만원', String(f.event || '').trim()].filter(Boolean);
+    return contracts.create({
+      brand: brands.includes(f.brand) ? f.brand : brands[0],
+      category,
+      customerName: f.customerName,
+      customerPhone: f.customerPhone,
+      customerPhone2: f.customerPhone2,
+      aptName: f.aptName,
+      dong: f.dong,
+      ho: f.ho,
+      aptType: f.aptType,
+      contractDate: f.contractDate,
+      status: '미정',
+      lineItems: [
+        { productId: null, name: String(pick.name).trim(), detail: '', qty: 1, unitPrice: price, places: pick.places || [], warranty: pick.warranty || '', zone: pick.zone || '' },
+        ...MOLD_ROOMS.filter((r) => (f.molds || []).includes(r)).map((room) => ({ productId: null, name: moldLineName(room), detail: '서비스', qty: 1, unitPrice: 0 })),
+      ],
+      discount: price - final,
+      discountReason: reasons.join(' · ').slice(0, 100),
+      voucher: 0,
+      payments: deposit ? [{ kind: '계약금', method: PAYMENT_METHODS.includes(f.depositMethod) ? f.depositMethod : PAYMENT_METHODS[0], amount: deposit, date: f.contractDate }] : [],
+      asCoverage: !!f.asCoverage,
+      reviewPayback: !!f.reviewPayback,
+      engineerNote: String(f.memo || '').slice(0, 2000),
+      ownerId: null,
+    });
   },
 
   async create(data) {
@@ -1144,7 +1192,7 @@ export const esign = {
         address: company.address,
         ...Object.fromEntries(COMPANY_DOC_FIELDS.map((k) => [k, company[k] || ''])), // 신화탄성 양식 계약서 하단 업체 정보
         code: company.code,
-        ...(hasFeature(company, 'paintContract') ? { features: { paintContract: true } } : {}), // 서명 화면도 같은 계약서 양식
+        ...(paintStyleOn(company) ? { features: { paintContract: true } } : {}), // 서명 화면도 같은 계약서 양식
         contractTerms: { [brand]: clone(company.contractTerms?.[brand] || []) },
       },
     };
@@ -1964,7 +2012,7 @@ export const imports = {
   // 신화탄성 손글씨 계약서를 옮긴 엑셀 → 계약 일괄 등록 (기능 paintImport + paintContract, 업체 관리자)
   //   한 줄 = 계약 1건: 제품 1줄(시공장소·품질보증·구역·정가) + 곰팡이방지(드레스룸·펜트리, 0원 서비스 줄)
   //   실계약금 = 최종금액(할인으로 맞춤), 계약금은 입금 1건으로, 후기 페이백·AS 보장 체크
-  //   같은 계약일·연락처·고객명이 이미 있으면 건너뜀 (같은 파일을 다시 올려도 중복 안 됨)
+  //   같은 계약일·연락처·고객명·동·호가 이미 있으면 건너뜀 (같은 파일을 다시 올려도 중복 안 됨)
   async paintContracts(rows = []) {
     const { db, user } = authorizeImport(await authorize('contract.create'));
     requireFeature(db, user, 'paintImport');
@@ -1973,13 +2021,15 @@ export const imports = {
     const brands = company.brands?.length ? company.brands : [company.name];
     const cats = companyCategories(company);
     const result = { created: 0, skipped: 0, errors: [] };
-    const keyOf = (date, phone, name) => `${date}|${digitsOnly(phone)}|${String(name || '').replace(/\s+/g, '')}`;
-    const seen = new Set(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => keyOf(c.contractDate, c.customerPhone, c.customerName)));
+    // 같은 계약: 계약일·연락처·고객명·현장(동·호) — 한 분이 두 집을 계약해도 따로 등록
+    const bare = (v) => String(v || '').replace(/\s+/g, '');
+    const keyOf = (date, phone, name, dong, ho) => `${date}|${digitsOnly(phone)}|${bare(name)}|${bare(dong)}|${bare(ho)}`;
+    const seen = new Set(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => keyOf(c.contractDate, c.customerPhone, c.customerName, c.dong, c.ho)));
     const won0 = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0));
     rows.slice(0, IMPORT_BATCH_MAX).forEach((r) => {
       const name = String(r.customerName || '').trim();
       try {
-        const key = keyOf(r.contractDate, r.customerPhone, name);
+        const key = keyOf(r.contractDate, r.customerPhone, name, r.dong, r.ho);
         if (seen.has(key)) {
           result.skipped += 1;
           return;
@@ -1998,6 +2048,7 @@ export const imports = {
           category,
           customerName: name,
           customerPhone: r.customerPhone,
+          customerPhone2: r.customerPhone2 || '',
           aptName: String(r.aptName || '').trim(),
           dong: r.dong,
           ho: r.ho,
