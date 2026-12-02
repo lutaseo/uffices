@@ -118,7 +118,7 @@ function PaintImport() {
   const bad = (r) => !r.contractDate || r.customerPhone.replace(/\D/g, '').length < 10 || (r.customerPhone2 && r.customerPhone2.replace(/\D/g, '').length < 10) || !r.aptName;
   return (
     <section className="import-box">
-      <h3>신화탄성 계약서 엑셀</h3>
+      <h3>[신화탄성] 계약서 엑셀</h3>
       <p className="sub-text">
         손글씨 계약서를 옮긴 엑셀의 <b>등록용</b> 시트. 제목: 계약일 · 아파트 · 동 · 호 · 타입 · 고객명 · 연락처 · 연락처②(선택) · 제품 · 시공장소 · 품질보증 · 구역 · 정가 · 곰팡이방지 · AS보장 · 최종금액 · 계약금 · 계약금결제 · 후기페이백 · 할인내용 · 메모.
         실계약금은 최종금액으로 맞추고, 계약금은 입금으로 넣습니다. 같은 계약일·연락처·고객명·동·호가 이미 있으면 건너뜁니다.
