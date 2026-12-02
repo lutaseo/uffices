@@ -2217,7 +2217,7 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   };
   const off = await admin('imports', 'paintContracts', [row]);
   assert.equal(off.status, 403, '기능이 꺼져 있으면 막힘');
-  await sup.ok('companies', 'update', good.id, { features: { paintContract: true, paintImport: true } });
+  await sup.ok('companies', 'update', good.id, { features: { paintContract: true } });
   const r = await admin.ok('imports', 'paintContracts', [row, { ...row, customerName: '', customerPhone: '010-1' }]);
   assert.equal(r.created, 1);
   assert.equal(r.errors.length, 1, '고객명 없는 줄은 오류로');
@@ -2269,7 +2269,7 @@ test('자료 기억해 두기(dbCache): 다른 서버가 DB 를 직접 고치거
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
-test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜면 제품·시공장소·곰팡이방지·최종금액·계약금·연락처②로 계약, 계약서는 신화탄성 양식', async () => {
+test('[신화탄성] 계약서 화면 등록(paintContract): 꺼지면 막힘, 켜면 제품·시공장소·곰팡이방지·최종금액·계약금·연락처②로 계약, 계약서는 신화탄성 양식', async () => {
   const sup = client();
   await sup.ok('auth', 'login', 'super', 'super-test-1234');
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
@@ -2281,13 +2281,13 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   };
   const off = await admin('contracts', 'createPaint', form);
   assert.equal(off.status, 403, '기능이 꺼지면 막힘');
-  await sup.ok('companies', 'update', good.id, { features: { paintForm: true } });
+  await sup.ok('companies', 'update', good.id, { features: { paintContract: true } });
   const noPick = await admin('contracts', 'createPaint', { ...form, products: [{ name: '에코그리트', selected: false, price: '900000' }] });
   assert.equal(noPick.status, 400, '제품 선택 없으면 안내');
   const c = await admin.ok('contracts', 'createPaint', form);
   const got = await admin.ok('contracts', 'get', c.id);
   assert.equal(got.lineItems[0].name, '에코그리트');
-  assert.deepEqual(got.lineItems[0].places, ['베란다', '대피실', '세탁실', '실외기실'], 'paintForm 만 켜도 시공장소 저장');
+  assert.deepEqual(got.lineItems[0].places, ['베란다', '대피실', '세탁실', '실외기실'], '시공장소 저장');
   assert.equal(got.lineItems[0].warranty, '13년');
   assert.equal(got.lineItems.length, 3, '곰팡이방지 2줄');
   assert.equal(got.totalAmount, 900000);
@@ -2295,17 +2295,14 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   assert.equal(got.payments[0].amount, 10000);
   assert.equal(got.customerPhone2, '070-8686-4360');
   assert.equal(got.asCoverage, true);
-  assert.equal(got.moldNote, undefined, '곰팡이방지 비고(moldNote)가 꺼져 있으면 저장 안 함');
+  assert.equal(got.moldNote, '신발장 추가', '곰팡이방지 비고');
   assert.equal(got.reviewPayback, true);
   assert.equal(got.dong, '114');
   assert.match(got.discountReason, /박람회 선착순/);
-  await sup.ok('companies', 'update', good.id, { features: { paintForm: true, moldNote: true } });
-  const withNote = await admin.ok('contracts', 'createPaint', { ...form, customerPhone: '010-5322-8824' });
-  assert.equal((await admin.ok('contracts', 'get', withNote.id)).moldNote, '신발장 추가', '[신화탄성] 곰팡이방지 비고: 켜면 저장');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
-test('[신화탄성] 등록 전 고객 서명(paintSign): 꺼지면 막힘, 켜면 서명완료로 등록되고 계약서 보기에서 서명 그림이 나옴', async () => {
+test('[신화탄성] 등록 전 고객 서명(paintContract): 꺼지면 막힘, 켜면 서명완료로 등록되고 계약서 보기에서 서명 그림이 나옴', async () => {
   const sup = client();
   await sup.ok('auth', 'login', 'super', 'super-test-1234');
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
@@ -2315,12 +2312,11 @@ test('[신화탄성] 등록 전 고객 서명(paintSign): 꺼지면 막힘, 켜�
     products: [{ name: '큐빅스', selected: true, places: ['베란다'], warranty: '20년', price: '500000' }],
     finalAmount: '500000', contractDate: '2026-12-02', category: '탄성', signature: sig, signerName: '서명고객',
   };
-  await sup.ok('companies', 'update', good.id, { features: { paintForm: true } });
   const off = await admin('contracts', 'createPaint', form);
-  assert.equal(off.status, 403, '서명 기능이 꺼지면 서명 붙여 등록 막힘');
+  assert.equal(off.status, 403, '신화탄성 계약 기능이 꺼지면 막힘');
+  await sup.ok('companies', 'update', good.id, { features: { paintContract: true } });
   const plain = await admin.ok('contracts', 'createPaint', { ...form, signature: '', customerPhone: '010-5322-9902' });
   assert.equal(plain.esign.status, '미발송', '서명 없이 등록하면 예전처럼');
-  await sup.ok('companies', 'update', good.id, { features: { paintForm: true, paintSign: true } });
   const bad = await admin('contracts', 'createPaint', { ...form, signature: 'javascript:alert(1)' });
   assert.equal(bad.status, 400, '이상한 서명 값은 거절');
   const c = await admin.ok('contracts', 'createPaint', form);
@@ -2329,6 +2325,26 @@ test('[신화탄성] 등록 전 고객 서명(paintSign): 꺼지면 막힘, 켜�
   assert.equal(got.esign.signerName, '서명고객');
   assert.equal(got.esign.signature, sig, '계약서 보기에서 서명 그림');
   assert.equal(got.lineItems[0].warranty, '20년');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});
+
+test('[신화탄성] 기능 하나로 합침: 예전 이름(paintForm 등)만 켜져 있던 업체도 신화탄성 계약 기능이 켜짐, 다시 저장하면 예전 이름은 지워짐', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const { getPool } = await import('../server/pg.js');
+  await getPool().query(`UPDATE companies SET data = jsonb_set(data, '{features}', '{"paintForm": true}') WHERE id = $1`, [good.id]);
+  const form = {
+    aptName: '합침 아파트', customerName: '합침고객', customerPhone: '010-5322-9911', contractDate: '2026-12-02', category: '탄성',
+    products: [{ name: '에코그리트', selected: true, price: '700000' }],
+  };
+  const c = await admin.ok('contracts', 'createPaint', form);
+  assert.ok(c.id, '예전 paintForm 만 켜져 있어도 계약서 화면 등록 됨');
+  await sup.ok('companies', 'update', good.id, { features: { paintContract: false, paintForm: true } });
+  const after = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  assert.equal(after.features.paintForm, undefined, '예전 이름은 저장하지 않음');
+  const off = await admin('contracts', 'createPaint', { ...form, customerPhone: '010-5322-9912' });
+  assert.equal(off.status, 403, '끄면 막힘');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 

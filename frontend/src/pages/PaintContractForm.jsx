@@ -8,7 +8,7 @@ import { MOLD_PRICE, MOLD_ROOMS, PAINT_PLACES, PAINT_STYLE_CATEGORIES, REVIEW_PA
 import { today } from '../utils/date.js';
 import { won } from '../utils/format.js';
 
-// [신화탄성] 계약서 화면으로 계약 등록 (기능 paintForm, PC·태블릿)
+// [신화탄성] 계약서 화면으로 계약 등록 (기능 paintContract, PC·태블릿)
 //   신화탄성 종이 계약서와 같은 모양의 한 화면에서 바로 작성 → 저장하면 계약 상세로
 //   휴대폰(좁은 화면)은 ContractPage 가 기존 등록 화면을 보여줌
 const PRODUCTS = [
@@ -51,7 +51,6 @@ export default function PaintContractForm({ onClose }) {
   const { company, handleError } = useAuth();
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
-  const signOn = currentHasFeature('paintSign'); // [신화탄성] 등록 전에 고객 서명 받기
   const pad = useRef(null); // 서명란 { hasInk(), image(), clear() }
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const setProduct = (i, k, v) =>
@@ -83,8 +82,8 @@ export default function PaintContractForm({ onClose }) {
     if (deposit > final) return alert('계약금이 최종 금액보다 큽니다.');
     setSaving(true);
     try {
-      const signature = signOn && pad.current?.hasInk() ? pad.current.image() : '';
-      if (signOn && !signature && !window.confirm('고객 서명 없이 등록할까요?\n서명은 등록 뒤 계약서 보기에서도 받을 수 있습니다.')) return setSaving(false);
+      const signature = pad.current?.hasInk() ? pad.current.image() : '';
+      if (!signature && !window.confirm('고객 서명 없이 등록할까요?\n서명은 등록 뒤 계약서 보기에서도 받을 수 있습니다.')) return setSaving(false);
       const saved = await contracts.createPaint({ ...form, category, signature, signerName: form.customerName });
       setLeaveGuard(null);
       onClose(saved);
@@ -202,7 +201,7 @@ export default function PaintContractForm({ onClose }) {
                 </label>
               ))}
               <span className="sub-text">체크하면 서비스(0원)로 들어갑니다</span>
-              {currentHasFeature('moldNote') && <input className="pf-input pf-mold-note" value={form.moldNote} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="비고 (예: 신발장 추가)" aria-label="곰팡이방지 비고" />}
+              <input className="pf-input pf-mold-note" value={form.moldNote} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="비고 (예: 신발장 추가)" aria-label="곰팡이방지 비고" />
             </td>
           </tr>
           <tr>
@@ -321,9 +320,8 @@ export default function PaintContractForm({ onClose }) {
         <span>
           {y}년 {m}월 {d}일 · 위 계약 내용에 동의하여 서명합니다.
         </span>
-        {!signOn && <span className="sub-text">서명은 저장 뒤 계약서 보기에서 받습니다</span>}
       </div>
-      {signOn && <SignBox ref={pad} name={form.customerName} />}
+      <SignBox ref={pad} name={form.customerName} />
 
       <div className="pf-actions">
         <button type="button" className="btn-dark-lg" onClick={save} disabled={saving}>
@@ -334,7 +332,7 @@ export default function PaintContractForm({ onClose }) {
   );
 }
 
-// [신화탄성] 등록 전 고객 서명란 (기능 paintSign) — 손가락·펜으로 서명, 등록할 때 그림(PNG)으로 같이 저장
+// [신화탄성] 등록 전 고객 서명란 (기능 paintContract, 비워 두고 등록해도 됨) — 손가락·펜으로 서명, 등록할 때 그림(PNG)으로 같이 저장
 const SignBox = React.forwardRef(function SignBox({ name }, ref) {
   const canvas = useRef(null);
   const drawing = useRef(false);

@@ -21,8 +21,8 @@ export const REVIEW_PAYBACK = 20000; // 시공 후기이벤트 참여 페이백
 // 계약서 하단 업체 정보 (운영자가 업체 등록·수정에서 입력): 업태 / 종목 / 고객센터 / 휴대번호 / 빠른문의
 export const COMPANY_DOC_FIELDS = ['bizType', 'bizItem', 'csPhone', 'mobile', 'quickPhone'];
 // 이 업체·구분이 신화탄성 양식인지 (기능이 켜져 있고 구분이 탄성·페인트)
-// 신화탄성 양식이 켜진 업체: 계약서 양식 기능(paintContract) 또는 계약서 화면 등록(paintForm) — 등록 화면만 켜도 계약서는 같은 양식
-export const paintStyleOn = (company) => hasFeature(company, 'paintContract') || hasFeature(company, 'paintForm');
+// 신화탄성 양식이 켜진 업체: 신화탄성 계약 기능(paintContract) 하나로 계약서 양식·계약서 화면 등록 등을 모두 켬
+export const paintStyleOn = (company) => hasFeature(company, 'paintContract');
 export const isPaintStyle = (company, category) => PAINT_STYLE_CATEGORIES.includes(category) && paintStyleOn(company);
 
 // 매입·재고 구분: 여러 시공에 같이 쓰는 비용(공통) + 업체의 시공 구분
@@ -67,18 +67,16 @@ export const FEATURES = [
   { key: 'smallPhotos', label: '사진 더 작게 저장 (사진 1장 약 150KB, 실물 계약서 약 300KB — 끄면 약 300KB · 500KB)', on: true },
   { key: 'dbCache', label: '자료 기억해 두기 (서버가 업체 자료를 기억하고 바뀐 것만 DB에서 읽음 — DB 전송량 절약)', on: true },
   { key: 'parallelSave', label: '업체별 따로 저장 (다른 업체 저장을 기다리지 않음 — 끄면 예전처럼 모든 업체가 한 줄)', on: true },
-  { key: 'paintContract', label: '[신화탄성] 탄성·페인트 계약서 (시공장소·품질보증·구역, 곰팡이방지·AS보장·후기 페이백, 업체 정보 칸)', on: false },
-  { key: 'paintForm', label: '[신화탄성] 계약서 화면으로 계약 등록 (PC·태블릿: 종이 계약서와 같은 한 화면에서 작성, 휴대폰은 기존 등록 화면)', on: false },
-  { key: 'paintSign', label: '[신화탄성] 계약서 화면에서 등록 전에 고객 서명 받기 (계약서 아래 서명란 — 서명하고 등록하면 서명완료로 저장)', on: false },
-  { key: 'scheduleButton', label: '[신화탄성] 계약 상세 [수정] 옆 [시공일자] 버튼 (누르면 수정 화면의 시공정보 칸으로 바로 — 시공일자·기사 배정)', on: false },
-  { key: 'moldNote', label: '[신화탄성] 곰팡이방지 살균시공 옆 비고란 (예: 신발장 추가 — 계약서·계약서 보기에 표시)', on: false },
-  { key: 'paintImport', label: '[신화탄성] 계약서 엑셀 일괄 등록 (설정 > 데이터 가져오기: 손글씨 계약서를 옮긴 엑셀 → 계약 · 계약금 입금)', on: false },
+  { key: 'paintContract', label: '[신화탄성] 신화탄성 계약 기능 (탄성·페인트 계약서 양식 · 계약서 화면으로 등록 · 등록 전 고객 서명 · 품질보증·곰팡이방지 비고 · 계약 상세 [시공일자] 버튼 · 계약서 엑셀 일괄 등록)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },
   { key: 'scheduleLock', label: '시공일자·기사배정은 권한 있는 사람만 (권한 없으면 계약 등록에서 시공 칸 숨김)', on: true },
 ];
+// 하나로 합친 기능: 예전 이름 중 하나라도 켜져 있던 업체는 켜진 것으로 (운영자가 업체 정보를 다시 저장하면 예전 이름은 지워짐)
+const MERGED_FEATURES = { paintContract: ['paintForm', 'paintSign', 'scheduleButton', 'moldNote', 'paintImport'] };
 export function hasFeature(company, key) {
   const f = FEATURES.find((x) => x.key === key);
+  if (MERGED_FEATURES[key]?.some((k) => company?.features?.[k] === true)) return true;
   const v = company?.features?.[key];
   return typeof v === 'boolean' ? v : f ? f.on : true;
 }

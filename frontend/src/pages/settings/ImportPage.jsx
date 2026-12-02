@@ -58,7 +58,7 @@ export default function ImportPage() {
       </div>
       <EngineerImport />
       <ContractImport />
-      {currentHasFeature('paintImport') && currentHasFeature('paintContract') && <PaintImport />}
+      {currentHasFeature('paintContract') && <PaintImport />}
       <UserImport />
       <ProductImport />
       <ApartmentImport />
