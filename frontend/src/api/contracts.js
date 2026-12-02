@@ -213,7 +213,8 @@ function normalizeContractInput(db, user, data, existing) {
     memo: data.memo || '',
     customerNote: String(data.customerNote || '').slice(0, 1000), // 고객 참고사항 (계약서·서명 화면에 고객에게 표시)
     // 신화탄성 양식: AS 보장범위(곰팡이·들뜸) / 시공후기 페이백 — 기능 꺼진 업체는 넣지 않음 (수정 때는 예전 값 그대로)
-    ...(paint ? { asCoverage: !!data.asCoverage, reviewPayback: !!data.reviewPayback } : {}),
+    //   곰팡이방지 비고(moldNote): 곰팡이방지 살균시공 옆 비고란 (추가 장소 등)
+    ...(paint ? { asCoverage: !!data.asCoverage, reviewPayback: !!data.reviewPayback, moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
   };
   if (status === '취소' && !out.cancelReason) throw new ApiError('취소 사유를 입력해 주세요.');
 
@@ -460,6 +461,7 @@ function diffContract(db, before, after) {
   if ((before.items || '') !== (after.items || '')) changes.push({ label: '시공내용', from: '(변경)', to: '(변경)' });
   // 신화탄성 양식: AS 보장범위 · 시공후기 페이백 체크
   if (!!before.asCoverage !== !!after.asCoverage) changes.push({ label: 'AS 보장범위', from: before.asCoverage ? '보장' : '-', to: after.asCoverage ? '보장' : '-' });
+  if ((before.moldNote || '') !== (after.moldNote || '')) changes.push({ label: '곰팡이방지 비고', from: before.moldNote || '-', to: after.moldNote || '-' });
   if (!!before.reviewPayback !== !!after.reviewPayback) changes.push({ label: '시공후기 페이백', from: before.reviewPayback ? '참여' : '-', to: after.reviewPayback ? '참여' : '-' });
   if ((before.happyCallMemo || '') !== (after.happyCallMemo || '')) changes.push({ label: '해피콜 메모', from: '(변경)', to: '(변경)' });
   if ((before.memo || '') !== (after.memo || '')) changes.push({ label: '기타사항', from: '(변경)', to: '(변경)' });
@@ -632,6 +634,7 @@ export const contracts = {
       voucher: 0,
       payments: deposit ? [{ kind: '계약금', method: PAYMENT_METHODS.includes(f.depositMethod) ? f.depositMethod : PAYMENT_METHODS[0], amount: deposit, date: f.contractDate }] : [],
       asCoverage: !!f.asCoverage,
+      moldNote: f.moldNote,
       reviewPayback: !!f.reviewPayback,
       engineerNote: String(f.memo || '').slice(0, 2000),
       ownerId: null,

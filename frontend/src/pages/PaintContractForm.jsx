@@ -34,6 +34,7 @@ const emptyForm = () => ({
   customerPhone2: '',
   products: PRODUCTS.map((p) => ({ name: p.name, selected: false, places: [], warranty: '', price: '', zone: '' })),
   molds: [],
+  moldNote: '', // 곰팡이방지 살균시공 비고 (추가 장소 등)
   asCoverage: false,
   voucher: false, // 할인 체크는 처음에 빠진 상태 (해당될 때만 체크)
   reviewDiscount: false,
@@ -201,6 +202,7 @@ export default function PaintContractForm({ onClose }) {
                 </label>
               ))}
               <span className="sub-text">체크하면 서비스(0원)로 들어갑니다</span>
+              <input className="pf-input pf-mold-note" value={form.moldNote} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="비고 (예: 신발장 추가)" aria-label="곰팡이방지 비고" />
             </td>
           </tr>
           <tr>

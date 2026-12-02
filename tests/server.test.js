@@ -2276,7 +2276,7 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   const form = {
     aptName: '화양 스타힐스', dong: '114', ho: '2204', customerName: '양식고객', customerPhone: '010-5322-8823', customerPhone2: '070-8686-4360',
     products: [{ name: '에코그리트', selected: true, places: ['베란다', '대피실', '세탁실', '실외기실'], warranty: '13년', price: '900000', zone: '4구역' }, { name: '그리트스톤', selected: false, price: '800000' }],
-    molds: ['드레스룸', '펜트리'], asCoverage: true, voucher: true, reviewDiscount: true, event: '박람회 선착순 10% + 업그레이드 10만원',
+    molds: ['드레스룸', '펜트리'], moldNote: '신발장 추가', asCoverage: true, voucher: true, reviewDiscount: true, event: '박람회 선착순 10% + 업그레이드 10만원',
     finalAmount: '660000', depositMethod: '계좌이체', deposit: '10000', reviewPayback: true, contractDate: '2026-09-07', category: '탄성',
   };
   const off = await admin('contracts', 'createPaint', form);
@@ -2295,6 +2295,7 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   assert.equal(got.payments[0].amount, 10000);
   assert.equal(got.customerPhone2, '070-8686-4360');
   assert.equal(got.asCoverage, true);
+  assert.equal(got.moldNote, '신발장 추가', '곰팡이방지 비고');
   assert.equal(got.reviewPayback, true);
   assert.equal(got.dong, '114');
   assert.match(got.discountReason, /박람회 선착순/);
