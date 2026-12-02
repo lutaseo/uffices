@@ -37,6 +37,7 @@ import {
   RECEPTION_TYPES,
   WORK_STATUS,
   WORK_TYPES,
+  WARRANTY_YEARS,
 } from '../constants.js';
 import {
   calcAmounts,
@@ -1215,7 +1216,15 @@ function ProductLines({ products, category, all, onAll, lines, onLines, showPric
                               ))}
                             </div>
                             <div className="inline-fields">
-                              <input className="input-text li-warranty" value={l.warranty || ''} onChange={(e) => setLine(i, { warranty: e.target.value })} placeholder="A/S 기간 (10년)" title="품질보증 A/S 기간 (예: 10년)" />
+                              <select className="input-text li-warranty" value={l.warranty || ''} onChange={(e) => setLine(i, { warranty: e.target.value })} title="품질보증 A/S 기간">
+                                <option value="">A/S 기간</option>
+                                {l.warranty && !WARRANTY_YEARS.includes(l.warranty) && <option value={l.warranty}>{l.warranty}</option>}
+                                {WARRANTY_YEARS.map((w) => (
+                                  <option key={w} value={w}>
+                                    A/S {w}
+                                  </option>
+                                ))}
+                              </select>
                               <input className="input-text li-zone" value={l.zone || ''} onChange={(e) => setLine(i, { zone: e.target.value })} placeholder="비고(구역)" />
                             </div>
                             {l.detail && <div className="sub-text pre-wrap paint-line-detail">{l.detail}</div>}

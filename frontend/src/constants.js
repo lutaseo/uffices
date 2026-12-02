@@ -10,6 +10,8 @@ export const CATEGORIES = ['줄눈', '청소', '탄성', '새집증후군', '나
 //   '페인트' 구분은 운영자가 업체/계정관리 > 시공 구분에 넣으면 됨
 export const PAINT_STYLE_CATEGORIES = ['탄성', '페인트'];
 export const PAINT_PLACES = ['베란다', '대피실', '세탁실', '실외기실'];
+// 품질보증 A/S 기간 선택 (1년 ~ 20년)
+export const WARRANTY_YEARS = Array.from({ length: 20 }, (_, i) => `${i + 1}년`);
 export const MOLD_PREFIX = '곰팡이방지 살균시공';
 export const MOLD_ROOMS = ['드레스룸', '펜트리'];
 export const MOLD_PRICE = 150000;
@@ -67,6 +69,7 @@ export const FEATURES = [
   { key: 'parallelSave', label: '업체별 따로 저장 (다른 업체 저장을 기다리지 않음 — 끄면 예전처럼 모든 업체가 한 줄)', on: true },
   { key: 'paintContract', label: '[신화탄성] 탄성·페인트 계약서 (시공장소·품질보증·구역, 곰팡이방지·AS보장·후기 페이백, 업체 정보 칸)', on: false },
   { key: 'paintForm', label: '[신화탄성] 계약서 화면으로 계약 등록 (PC·태블릿: 종이 계약서와 같은 한 화면에서 작성, 휴대폰은 기존 등록 화면)', on: false },
+  { key: 'paintSign', label: '[신화탄성] 계약서 화면에서 등록 전에 고객 서명 받기 (계약서 아래 서명란 — 서명하고 등록하면 서명완료로 저장)', on: false },
   { key: 'paintImport', label: '[신화탄성] 계약서 엑셀 일괄 등록 (설정 > 데이터 가져오기: 손글씨 계약서를 옮긴 엑셀 → 계약 · 계약금 입금)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },

@@ -2301,6 +2301,33 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
+test('[신화탄성] 등록 전 고객 서명(paintSign): 꺼지면 막힘, 켜면 서명완료로 등록되고 계약서 보기에서 서명 그림이 나옴', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const sig = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const form = {
+    aptName: '서명 아파트', dong: '101', ho: '1001', customerName: '서명고객', customerPhone: '010-5322-9901',
+    products: [{ name: '큐빅스', selected: true, places: ['베란다'], warranty: '20년', price: '500000' }],
+    finalAmount: '500000', contractDate: '2026-12-02', category: '탄성', signature: sig, signerName: '서명고객',
+  };
+  await sup.ok('companies', 'update', good.id, { features: { paintForm: true } });
+  const off = await admin('contracts', 'createPaint', form);
+  assert.equal(off.status, 403, '서명 기능이 꺼지면 서명 붙여 등록 막힘');
+  const plain = await admin.ok('contracts', 'createPaint', { ...form, signature: '', customerPhone: '010-5322-9902' });
+  assert.equal(plain.esign.status, '미발송', '서명 없이 등록하면 예전처럼');
+  await sup.ok('companies', 'update', good.id, { features: { paintForm: true, paintSign: true } });
+  const bad = await admin('contracts', 'createPaint', { ...form, signature: 'javascript:alert(1)' });
+  assert.equal(bad.status, 400, '이상한 서명 값은 거절');
+  const c = await admin.ok('contracts', 'createPaint', form);
+  const got = await admin.ok('contracts', 'get', c.id);
+  assert.equal(got.esign.status, '서명완료');
+  assert.equal(got.esign.signerName, '서명고객');
+  assert.equal(got.esign.signature, sig, '계약서 보기에서 서명 그림');
+  assert.equal(got.lineItems[0].warranty, '20년');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});
+
 test('업체별 따로 저장(parallelSave): 두 업체가 동시에 계약을 만들어도 번호가 겹치지 않고 번호표가 맞음', async () => {
   const other = client();
   await other.ok('auth', 'login', 'otheradmin', 'other1234', 'other-co');
