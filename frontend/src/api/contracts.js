@@ -17,6 +17,7 @@ import {
   PAINT_PLACES,
   PAINT_STYLE_CATEGORIES,
   paintStyleOn,
+  isPaintStyle,
   MOLD_ROOMS,
   moldLineName,
   ESIGN_STATUS,
@@ -1425,7 +1426,43 @@ const ownedBy = (c, cust) =>
   nameKey(c.customerName) === nameKey(cust.name) &&
   [c.customerPhone, c.customerPhone2].some((p) => p && digitsOnly(p) === cust.phone);
 
-function customerContractView(db, c) {
+// [신화탄성] 고객확인 페이지의 신화탄성 양식 계약서에 쓸 자료 — 고객에게 보여도 되는 칸만 (내부 메모·이력·사진·서명 그림 제외)
+function customerPaintDoc(db, c) {
+  return {
+    id: c.id,
+    no: numberOf(db, c),
+    brand: c.brand,
+    category: c.category,
+    status: c.status,
+    completedDate: c.completedDate || '',
+    contractDate: c.contractDate,
+    customerName: c.customerName,
+    customerPhone: c.customerPhone || '',
+    customerPhone2: c.customerPhone2 || '',
+    aptName: c.aptName || '',
+    dong: c.dong || '',
+    ho: c.ho || '',
+    aptType: c.aptType || '',
+    moveInDate: c.moveInDate || '',
+    ownerName: db.users.find((u) => u.id === c.ownerId)?.name || '',
+    lineItems: (c.lineItems || []).map((l) => ({ name: l.name, detail: l.detail || '', qty: l.qty, unitPrice: l.unitPrice, kind: l.kind, places: l.places || [], warranty: l.warranty || '', zone: l.zone || '' })),
+    totalAmount: c.totalAmount,
+    discount: c.discount,
+    voucher: c.voucher,
+    discountReason: c.discountReason || '',
+    payments: (c.payments || []).map((p) => ({ kind: p.kind, method: p.method, amount: p.amount, date: p.date })),
+    items: c.items || '',
+    customerNote: c.customerNote || '',
+    asCoverage: !!c.asCoverage,
+    reviewPayback: !!c.reviewPayback,
+    moldNote: c.moldNote || '',
+    paintDoc: true,
+    schedules: c.schedules.map((s) => ({ date: s.date || '', time: s.time || '', ampm: s.ampm || '' })),
+    esign: { status: c.esign?.status || ESIGN_STATUS.NONE, signerName: c.esign?.signerName || '', signedAt: c.esign?.signedAt || null, terms: c.esign?.terms || null },
+  };
+}
+
+function customerContractView(db, c, company) {
   const a = calcAmounts(c);
   const waiting = c.esign?.status === ESIGN_STATUS.WAITING || c.esign?.status === ESIGN_STATUS.SIGNED;
   return {
@@ -1450,8 +1487,12 @@ function customerContractView(db, c) {
     })),
     amounts: { total: a.total, discount: a.discount + a.voucher, actual: a.actual - a.canceled, deposit: a.byKind['계약금'] || 0, paid: a.paid - a.refund, balance: a.balance },
     esign: { status: c.esign?.status || ESIGN_STATUS.NONE, token: waiting ? c.esign.token : null, signedAt: c.esign?.signedAt || null },
+    // [신화탄성] 신화탄성 계약 기능(paintContract)이 켜진 업체의 탄성·페인트 계약은 신화탄성 양식으로 보여줌
+    ...(company && isPaintStyle(company, c.category) ? { paintDoc: customerPaintDoc(db, c) } : {}),
   };
 }
+
+const uniqBrands = (list) => [...new Set(list.filter((c) => c.paintDoc).map((c) => c.brand))];
 
 async function customerSession(db) {
   const raw = (await getSession()) || {};
@@ -1506,8 +1547,18 @@ export const customerApp = {
     const list = db.contracts
       .filter((c) => ownedBy(c, cust))
       .sort((x, y) => (y.contractDate || '').localeCompare(x.contractDate || '') || y.id - x.id)
-      .map((c) => customerContractView(db, c));
-    return { company: { name: company?.name || '', code: company?.code || '' }, customer: { name: db.contracts.find((c) => ownedBy(c, cust))?.customerName || '' }, contracts: list };
+      .map((c) => customerContractView(db, c, company));
+    const paintCompany = list.some((c) => c.paintDoc)
+      ? {
+          ceo: company.ceo,
+          bizNo: company.bizNo,
+          address: company.address,
+          ...Object.fromEntries(COMPANY_DOC_FIELDS.map((k) => [k, company[k] || ''])),
+          features: { paintContract: true },
+          contractTerms: Object.fromEntries(uniqBrands(list).map((b) => [b, clone(company.contractTerms?.[b] || [])])),
+        }
+      : {};
+    return { company: { name: company?.name || '', code: company?.code || '', ...paintCompany }, customer: { name: db.contracts.find((c) => ownedBy(c, cust))?.customerName || '' }, contracts: list };
   },
 
   async logout() {

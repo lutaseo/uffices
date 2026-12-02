@@ -16,12 +16,13 @@ const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
 // 계약서 본문. 내부 조회(ContractViewModal)와 고객 서명 페이지(SignPage)가 함께 사용합니다.
 //   contracts 를 주면 같은 계약자·현장의 시공들(줄눈·청소 등)을 한 장으로 보여줌
-export default function ContractDocument({ contract, contracts, company, showAmount = true, showStatus = false }) {
+//   noSign: 맨 아래 서명 칸을 빼고 보여줌 (고객확인 페이지 — 서명은 [계약서 보기]에서)
+export default function ContractDocument({ contract, contracts, company, showAmount = true, showStatus = false, noSign = false }) {
   const list = contracts?.length ? contracts : [contract];
   // 신화탄성 양식(기능 paintContract)인 업체의 탄성·페인트 계약은 신화탄성 종이 계약서와 같은 양식
   //   그 양식으로 쓴 계약(paintDoc)은 나중에 기능을 꺼도 같은 양식으로 고정
   if (list.every((c) => c.paintDoc || isPaintStyle(company, c.category))) {
-    return <PaintDocument list={list} company={company} showAmount={showAmount} showStatus={showStatus} />;
+    return <PaintDocument list={list} company={company} showAmount={showAmount} showStatus={showStatus} noSign={noSign} />;
   }
   const first = list[0];
   const multi = list.length > 1;
@@ -260,7 +261,7 @@ const METHOD_LABEL = { 현금: '현금', 계좌이체: '이체', 카드: '카드
 // 신화탄성 탄성·페인트 계약서 (신화탄성 종이 계약서 양식, v-base 에서 가져옴)
 //   위: 아파트명·동호수(타입)·고객명·연락처 / 제품명·시공장소·품질보증·금액·비고(구역)
 //   곰팡이방지 살균시공 · AS 보장범위 / 최종 계약금액 안내 / 비고(계약 조항) + 업체 정보 / 서명
-function PaintDocument({ list, company, showAmount, showStatus }) {
+function PaintDocument({ list, company, showAmount, showStatus, noSign }) {
   const first = list[0];
   const esign = list.find((c) => c.esign?.signature)?.esign || first.esign || {};
   const amountOn = showAmount && !list.some((c) => c.amountHidden);
@@ -475,6 +476,7 @@ function PaintDocument({ list, company, showAmount, showStatus }) {
         </table>
       </div>
 
+      {!noSign && (
       <div className="doc-sign">
         <div className="doc-sign-names">
           {signDate.getFullYear()}년 {signDate.getMonth() + 1}월 {signDate.getDate()}일 위 계약 내용에 동의하여 서명합니다.
@@ -492,6 +494,7 @@ function PaintDocument({ list, company, showAmount, showStatus }) {
           <div className="doc-signature empty">{esign.status === '서명완료' ? (esign.paperMarked ? '(종이 계약서로 서명 완료)' : '(서명 이미지 없음)') : '(서명 전)'}</div>
         )}
       </div>
+      )}
     </div>
   );
 }

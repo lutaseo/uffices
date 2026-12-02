@@ -5,6 +5,7 @@ import { timeLabel } from '../utils/contract.js';
 import { formatPhone, won } from '../utils/format.js';
 import { formatKoreanDate } from '../utils/date.js';
 import { navigate } from '../router.js';
+import ContractDocument from '../components/ContractDocument.jsx';
 
 // 고객모바일 (/{업체}/c, 알림톡 링크 /{업체}/c/{고유값})
 //   - 링크로 들어오면 입력 없이 바로 로그인
@@ -159,6 +160,7 @@ function CustomerLogin({ companyCode, notice, onLogin }) {
 const STEP_LABEL = (c) => (c.status === '취소' ? '취소' : c.status === '시공완료' ? '시공완료' : c.schedules.some((s) => s.assigneeName) ? '기사배정' : '접수');
 
 function MyContracts({ data }) {
+  // [신화탄성] 신화탄성 계약 기능이 켜진 업체의 탄성·페인트 계약은 신화탄성 계약서 양식으로 (서명은 아래 [계약서 보기]에서)
   if (!data.contracts.length) return <p className="no-data">확인할 계약이 없습니다.</p>;
   return (
     <div className="cust-body">
@@ -174,6 +176,11 @@ function MyContracts({ data }) {
           </div>
           <div className="bold-text">{c.address}</div>
 
+          {c.paintDoc ? (
+            <div className="cust-paint-doc">
+              <ContractDocument contract={c.paintDoc} company={data.company} noSign />
+            </div>
+          ) : (
           <table className="cust-table">
             <tbody>
               {c.schedules.map((s, i) => (
@@ -216,8 +223,9 @@ function MyContracts({ data }) {
               </tr>
             </tbody>
           </table>
+          )}
 
-          {c.customerNote && (
+          {!c.paintDoc && c.customerNote && (
             <div className="doc-customer-note">
               <h4>안내사항</h4>
               <p className="pre-wrap">{c.customerNote}</p>
