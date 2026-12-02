@@ -38,6 +38,7 @@ import {
   WORK_STATUS,
   WORK_TYPES,
   WARRANTY_YEARS,
+  PAINT_ZONES,
 } from '../constants.js';
 import {
   calcAmounts,
@@ -1234,7 +1235,15 @@ function ProductLines({ products, category, all, onAll, lines, onLines, showPric
                                   </option>
                                 ))}
                               </select>
-                              <input className="input-text li-zone" value={l.zone || ''} onChange={(e) => setLine(i, { zone: e.target.value })} placeholder="비고(구역)" />
+                              <select className="input-text li-zone" value={l.zone || ''} onChange={(e) => setLine(i, { zone: e.target.value })} title="비고(구역)">
+                                <option value="">비고(구역)</option>
+                                {l.zone && !PAINT_ZONES.includes(l.zone) && <option value={l.zone}>{l.zone}</option>}
+                                {PAINT_ZONES.map((z) => (
+                                  <option key={z} value={z}>
+                                    {z}
+                                  </option>
+                                ))}
+                              </select>
                             </div>
                             {l.detail && <div className="sub-text pre-wrap paint-line-detail">{l.detail}</div>}
                           </div>
