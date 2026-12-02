@@ -62,7 +62,7 @@ const CIRCLED = ['①', '②', '③'];
 const firstPayment = () => ({ date: today(), kind: '계약금', method: PAYMENT_METHODS[0], amount: '', memo: '' });
 const hasPaid = (payments) => (payments || []).some((p) => Number(p.amount) > 0);
 // 신화탄성 탄성·페인트 계약서 칸 (기능 paintContract 가 켜진 업체의 탄성·페인트 시공)
-const paintOn = (category) => PAINT_STYLE_CATEGORIES.includes(category) && (currentHasFeature('paintContract') || currentHasFeature('paintForm'));
+const paintOn = (category) => PAINT_STYLE_CATEGORIES.includes(category) && currentHasFeature('paintContract');
 
 // 실계약금 (시공총액 − 할인 − 상품권, 상품내역이 있으면 그 합계) — 0원 이하면 입금 없이 저장 가능 (정회원 무상 시공 등)
 const actualOf = (w) => {
@@ -640,7 +640,7 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
                       );
                     })}
                     <span className="sub-text">(시공선택 목록에 함께 들어갑니다)</span>
-                    {currentHasFeature('moldNote') && <input className="input-text" style={{ flex: 1, minWidth: 180 }} value={form.moldNote || ''} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="곰팡이방지 비고 (예: 신발장 추가)" />}
+                    <input className="input-text" style={{ flex: 1, minWidth: 180 }} value={form.moldNote || ''} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="곰팡이방지 비고 (예: 신발장 추가)" />
                   </div>
                   <div className="inline-fields" style={{ marginTop: 6 }}>
                     <label className="radio-item">

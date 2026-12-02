@@ -345,7 +345,7 @@ function SuperAdminView() {
           <Row label="주소">
             <input className="input-text full" value={companyForm.address} onChange={(e) => setCompanyForm({ ...companyForm, address: e.target.value })} />
           </Row>
-          {(companyForm.features?.paintContract || companyForm.features?.paintForm) && (
+          {companyForm.features?.paintContract && (
             <>
               <Row label="업태 / 종목">
                 <input className="input-text" placeholder="예: 건설업" value={companyForm.bizType || ''} onChange={(e) => setCompanyForm({ ...companyForm, bizType: e.target.value })} />{' '}

@@ -678,8 +678,8 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
             ✏️ 수정
           </button>
         )}
-        {/* [신화탄성] [시공일자] (기능 scheduleButton): 수정 화면의 시공정보 칸(시공 등록 ①②③ · 시공담당)으로 바로 */}
-        {currentHasFeature('scheduleButton') && onSchedule && canDo('contract.edit') && (can('schedule.edit') || !currentHasFeature('scheduleLock')) && !selected.deletedAt && (
+        {/* [신화탄성] [시공일자] (기능 paintContract): 수정 화면의 시공정보 칸(시공 등록 ①②③ · 시공담당)으로 바로 */}
+        {currentHasFeature('paintContract') && onSchedule && canDo('contract.edit') && (can('schedule.edit') || !currentHasFeature('scheduleLock')) && !selected.deletedAt && (
           <button type="button" className="detail-edit-btn" onClick={() => onSchedule(selected)} title={`No.${selected.no} ${selected.category} 시공일자 등록`}>
             📅 시공일자
           </button>

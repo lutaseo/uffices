@@ -214,8 +214,8 @@ function normalizeContractInput(db, user, data, existing) {
     customerNote: String(data.customerNote || '').slice(0, 1000), // 고객 참고사항 (계약서·서명 화면에 고객에게 표시)
     // 신화탄성 양식: AS 보장범위(곰팡이·들뜸) / 시공후기 페이백 — 기능 꺼진 업체는 넣지 않음 (수정 때는 예전 값 그대로)
     ...(paint ? { asCoverage: !!data.asCoverage, reviewPayback: !!data.reviewPayback } : {}),
-    // [신화탄성] 곰팡이방지 비고(기능 moldNote): 곰팡이방지 살균시공 옆 비고란 (추가 장소 등) — 꺼진 업체는 넣지 않음 (수정 때는 예전 값 그대로)
-    ...(paint && hasFeature(company, 'moldNote') ? { moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
+    // [신화탄성] 곰팡이방지 비고: 곰팡이방지 살균시공 옆 비고란 (추가 장소 등) 
+    ...(paint ? { moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
   };
   if (status === '취소' && !out.cancelReason) throw new ApiError('취소 사유를 입력해 주세요.');
 
@@ -589,11 +589,11 @@ export const contracts = {
     return view;
   },
 
-  // 신화탄성 계약서 화면(기능 paintForm)에서 등록 — 종이 계약서 칸 그대로 받아 계약으로 만듦
+  // 신화탄성 계약서 화면(기능 paintContract)에서 등록 — 종이 계약서 칸 그대로 받아 계약으로 만듦
   //   제품 하나 선택(시공장소·품질보증·금액·구역) + 곰팡이방지(서비스 0원 줄) + AS 보장 + 최종 금액(할인으로 맞춤) + 계약금 + 후기 페이백
   async createPaint(f = {}) {
     const { db, user } = await authorize('contract.create');
-    requireFeature(db, user, 'paintForm');
+    requireFeature(db, user, 'paintContract');
     const company = companyOf(db, user);
     const cats = companyCategories(company);
     const money = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d]/g, '')) || 0));
@@ -607,10 +607,9 @@ export const contracts = {
     if (deposit > final) throw new ApiError('계약금이 최종 금액보다 큽니다.');
     const brands = company.brands?.length ? company.brands : [company.name];
     const category = cats.includes(f.category) ? f.category : cats.find((c) => PAINT_STYLE_CATEGORIES.includes(c)) || cats[0];
-    // [신화탄성] 등록 전 고객 서명 (기능 paintSign): 계약서 화면 아래 서명란에 받은 서명 그림
+    // [신화탄성] 등록 전 고객 서명: 계약서 화면 아래 서명란에 받은 서명 그림
     const signature = typeof f.signature === 'string' && f.signature ? f.signature : '';
     if (signature) {
-      requireFeature(db, user, 'paintSign');
       if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature) || signature.length > 400000) throw new ApiError('서명 그림이 올바르지 않습니다. 서명을 지우고 다시 해 주세요.');
     }
     const reasons = [f.voucher && '상품권 2만원', f.reviewDiscount && '카페·단톡방 계약후기 2만원', String(f.event || '').trim()].filter(Boolean);
@@ -2031,13 +2030,12 @@ export const imports = {
     return result;
   },
 
-  // 신화탄성 손글씨 계약서를 옮긴 엑셀 → 계약 일괄 등록 (기능 paintImport + paintContract, 업체 관리자)
+  // 신화탄성 손글씨 계약서를 옮긴 엑셀 → 계약 일괄 등록 (기능 paintContract, 업체 관리자)
   //   한 줄 = 계약 1건: 제품 1줄(시공장소·품질보증·구역·정가) + 곰팡이방지(드레스룸·펜트리, 0원 서비스 줄)
   //   실계약금 = 최종금액(할인으로 맞춤), 계약금은 입금 1건으로, 후기 페이백·AS 보장 체크
   //   같은 계약일·연락처·고객명·동·호가 이미 있으면 건너뜀 (같은 파일을 다시 올려도 중복 안 됨)
   async paintContracts(rows = []) {
     const { db, user } = authorizeImport(await authorize('contract.create'));
-    requireFeature(db, user, 'paintImport');
     requireFeature(db, user, 'paintContract');
     const company = db.companies.find((c) => c.id === user.companyId);
     const brands = company.brands?.length ? company.brands : [company.name];
