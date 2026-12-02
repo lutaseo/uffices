@@ -69,7 +69,7 @@ export default function ContractPage({ route }) {
   const edit = match('/contracts/:id/edit', path);
   if (edit) {
     if (!can('contract.edit')) return <NoPermission />;
-    return <ContractEditor key={`edit-${edit.id}`} contractId={Number(edit.id)} engineers={engineers} onClose={closeEditor} />;
+    return <ContractEditor key={`edit-${edit.id}`} contractId={Number(edit.id)} focus={query.get('focus') || ''} engineers={engineers} onClose={closeEditor} />;
   }
   const detail = match('/contracts/:id', path);
   if (detail && /^\d+$/.test(detail.id)) {
@@ -81,6 +81,7 @@ export default function ContractPage({ route }) {
         focus={query.get('focus') || undefined}
         onBack={() => goBack('/contracts')}
         onEdit={(c) => navigateForward(`/contracts/${c.id}/edit`)}
+        onSchedule={(c) => navigateForward(`/contracts/${c.id}/edit?focus=schedule`)}
         onNewWork={(c, category) => navigateForward(`/contracts/new?from=${c.id}${category ? `&category=${encodeURIComponent(category)}` : ''}`)}
         onOpenGroup={(id) => navigateForward(`/contracts/${id}`)}
         engineers={engineers}

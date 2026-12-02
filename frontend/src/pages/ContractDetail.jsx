@@ -39,7 +39,7 @@ const scheduleLine = (s) => (s?.date ? `${s.date}(${timeLabel(s) || '무관'})` 
 //   onOpenGroup(contractId)   다른 현장 계약으로 이동 (계약자 탭)
 //   initialTab                처음 열 탭 (상담홈의 [상담내역] → '상담내역')
 //   focus                     'progress' 면 진행상황(기사 시공 기록)으로 바로 스크롤 (시공 기록 [자세히 보기])
-export default function ContractDetail({ contractId, initialTab, focus, onBack, onEdit, onNewWork, onOpenGroup, engineers = [] }) {
+export default function ContractDetail({ contractId, initialTab, focus, onBack, onEdit, onSchedule, onNewWork, onOpenGroup, engineers = [] }) {
   const { company, can, handleError } = useAuth();
   // 다른 사람 계약('본인 계약만' 실장): 보기만 — 서버가 readOnly 로 알려 줌
   const canDo = (perm, c = selected) => can(perm) && !c?.readOnly;
@@ -676,6 +676,12 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
         {canDo('contract.edit') && !selected.deletedAt && (
           <button type="button" className="detail-edit-btn" onClick={() => onEdit(selected)} title={`No.${selected.no} ${selected.category} 수정`}>
             ✏️ 수정
+          </button>
+        )}
+        {/* [신화탄성] [시공일자] (기능 scheduleButton): 수정 화면의 시공정보 칸(시공 등록 ①②③ · 시공담당)으로 바로 */}
+        {currentHasFeature('scheduleButton') && onSchedule && canDo('contract.edit') && (can('schedule.edit') || !currentHasFeature('scheduleLock')) && !selected.deletedAt && (
+          <button type="button" className="detail-edit-btn" onClick={() => onSchedule(selected)} title={`No.${selected.no} ${selected.category} 시공일자 등록`}>
+            📅 시공일자
           </button>
         )}
       </div>

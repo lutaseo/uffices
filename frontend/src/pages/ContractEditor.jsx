@@ -37,6 +37,7 @@ import {
   RECEPTION_TYPES,
   WORK_STATUS,
   WORK_TYPES,
+  WARRANTY_YEARS,
 } from '../constants.js';
 import {
   calcAmounts,
@@ -133,7 +134,7 @@ function initialForm(contract, company, user) {
 // 계약서 작성/수정 화면. contractId 가 없으면 신규.
 // prefillFrom: 이 계약과 같은 계약자·현장으로 새 시공을 추가할 때 원본 계약 id
 // prefillCategory: 계약 상세의 [+ 청소] 등으로 들어오면 그 구분으로 시작
-export default function ContractEditor({ contractId, prefillFrom, prefillCategory, engineers, onClose }) {
+export default function ContractEditor({ contractId, prefillFrom, prefillCategory, engineers, onClose, focus = '' }) {
   const { user, company, can, handleError } = useAuth();
   const isEdit = !!contractId;
   const showAmount = can('contract.amount');
@@ -153,7 +154,8 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
   const [paper, setPaper] = useState({ saved: null, add: [], remove: [] }); // 실물 계약서 사진 (저장 뒤 올림)
   // 새 계약에서 [+ 시공 추가]로 함께 등록할 다른 시공들 (같은 고객·현장, 시공마다 계약이 따로 만들어짐)
   const [extras, setExtras] = useState([]);
-  const [schedOpen, setSchedOpen] = useState(false); // 시공정보 펼침 (휴대폰·태블릿에서만 접힘)
+  const [schedOpen, setSchedOpen] = useState(focus === 'schedule'); // 시공정보 펼침 (휴대폰·태블릿에서만 접힘)
+  const schedRef = useRef(null); // [시공일자] 버튼으로 왔을 때 (?focus=schedule) 시공정보 칸으로 내려감
   const [signFlow, setSignFlow] = useState(null); // 등록 직후 현장 서명 { ids, saved }
 
   // 작성 중에 뒤로가기·메뉴 등으로 실수로 나가지 않게: 처음 불러온 내용과 달라졌으면 나가기 전에 물어봄
@@ -204,6 +206,13 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
     teamApi.list().then((t) => setCrewTeams(t.filter((x) => x.kind === '시공팀'))).catch(() => {});
     if (user.role === ROLES.ADMIN) userApi.staffOptions().then(setStaff).catch(() => {});
   }, [contractId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const formReady = !!form;
+  useEffect(() => {
+    if (focus !== 'schedule' || !formReady) return;
+    const t = setTimeout(() => schedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    return () => clearTimeout(t);
+  }, [focus, formReady]);
 
   // 입력된 시공일의 기사 휴무 조회 → 기사 선택 목록에 표시/비활성화
   //   [+ 시공 추가]의 일정 날짜도 함께
@@ -751,7 +760,7 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
 
         {/* ---------------- 4. 시공정보 (일정·담당) ---------------- */}
         {/* 휴대폰·태블릿에서는 기본으로 접어 두고 제목을 누르면 펼침 (PC는 항상 펼침) */}
-        <h3 className={`form-section-title fold-mobile-title ${schedOpen ? 'open' : ''}`}>
+        <h3 ref={schedRef} className={`form-section-title fold-mobile-title ${schedOpen ? 'open' : ''}`}>
           <button type="button" className="fold-mobile-btn" onClick={() => setSchedOpen((v) => !v)} aria-expanded={schedOpen}>
             &gt; 시공정보 <span className="fold-mobile-hint">{schedOpen ? '▲ 접기' : '▼ 눌러서 펼치기'}</span>
           </button>
@@ -1215,7 +1224,15 @@ function ProductLines({ products, category, all, onAll, lines, onLines, showPric
                               ))}
                             </div>
                             <div className="inline-fields">
-                              <input className="input-text li-warranty" value={l.warranty || ''} onChange={(e) => setLine(i, { warranty: e.target.value })} placeholder="A/S 기간 (10년)" title="품질보증 A/S 기간 (예: 10년)" />
+                              <select className="input-text li-warranty" value={l.warranty || ''} onChange={(e) => setLine(i, { warranty: e.target.value })} title="품질보증 A/S 기간">
+                                <option value="">A/S 기간</option>
+                                {l.warranty && !WARRANTY_YEARS.includes(l.warranty) && <option value={l.warranty}>{l.warranty}</option>}
+                                {WARRANTY_YEARS.map((w) => (
+                                  <option key={w} value={w}>
+                                    A/S {w}
+                                  </option>
+                                ))}
+                              </select>
                               <input className="input-text li-zone" value={l.zone || ''} onChange={(e) => setLine(i, { zone: e.target.value })} placeholder="비고(구역)" />
                             </div>
                             {l.detail && <div className="sub-text pre-wrap paint-line-detail">{l.detail}</div>}

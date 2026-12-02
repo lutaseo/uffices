@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { contracts } from '../api/index.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { navigate, setLeaveGuard } from '../router.js';
 import AptSearchInput from '../components/AptSearchInput.jsx';
 import MoneyInput from '../components/MoneyInput.jsx';
-import { MOLD_PRICE, MOLD_ROOMS, PAINT_PLACES, PAINT_STYLE_CATEGORIES, REVIEW_PAYBACK, contractTermsFor, currentCategories } from '../constants.js';
+import { MOLD_PRICE, MOLD_ROOMS, PAINT_PLACES, PAINT_STYLE_CATEGORIES, REVIEW_PAYBACK, WARRANTY_YEARS, contractTermsFor, currentCategories, currentHasFeature } from '../constants.js';
 import { today } from '../utils/date.js';
 import { won } from '../utils/format.js';
 
@@ -35,13 +35,13 @@ const emptyForm = () => ({
   products: PRODUCTS.map((p) => ({ name: p.name, selected: false, places: [], warranty: '', price: '', zone: '' })),
   molds: [],
   asCoverage: false,
-  voucher: true,
-  reviewDiscount: true,
+  voucher: false, // 할인 체크는 처음에 빠진 상태 (해당될 때만 체크)
+  reviewDiscount: false,
   event: '',
   finalAmount: '',
   depositMethod: '계좌이체',
   deposit: '',
-  reviewPayback: true,
+  reviewPayback: false,
   memo: '',
   contractDate: today(),
 });
@@ -50,6 +50,8 @@ export default function PaintContractForm({ onClose }) {
   const { company, handleError } = useAuth();
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const signOn = currentHasFeature('paintSign'); // [신화탄성] 등록 전에 고객 서명 받기
+  const pad = useRef(null); // 서명란 { hasInk(), image(), clear() }
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const setProduct = (i, k, v) =>
     setForm((f) => ({
@@ -80,7 +82,9 @@ export default function PaintContractForm({ onClose }) {
     if (deposit > final) return alert('계약금이 최종 금액보다 큽니다.');
     setSaving(true);
     try {
-      const saved = await contracts.createPaint({ ...form, category });
+      const signature = signOn && pad.current?.hasInk() ? pad.current.image() : '';
+      if (signOn && !signature && !window.confirm('고객 서명 없이 등록할까요?\n서명은 등록 뒤 계약서 보기에서도 받을 수 있습니다.')) return setSaving(false);
+      const saved = await contracts.createPaint({ ...form, category, signature, signerName: form.customerName });
       setLeaveGuard(null);
       onClose(saved);
     } catch (e) {
@@ -167,7 +171,14 @@ export default function PaintContractForm({ onClose }) {
                 </td>
                 <td className="pf-warranty">
                   A/S
-                  <input className="pf-input xs" value={row.warranty} onChange={(e) => setProduct(i, 'warranty', e.target.value)} placeholder="13년" />
+                  <select className="pf-input xs" value={row.warranty} onChange={(e) => setProduct(i, 'warranty', e.target.value)} aria-label={`${p.name} 품질보증`}>
+                    <option value="">선택</option>
+                    {WARRANTY_YEARS.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
                 </td>
                 <td className="pf-select">
                   <input type="checkbox" checked={row.selected} onChange={(e) => setProduct(i, 'selected', e.target.checked)} aria-label={`${p.name} 선택`} />
@@ -308,8 +319,9 @@ export default function PaintContractForm({ onClose }) {
         <span>
           {y}년 {m}월 {d}일 · 위 계약 내용에 동의하여 서명합니다.
         </span>
-        <span className="sub-text">서명은 저장 뒤 계약서 보기에서 받습니다</span>
+        {!signOn && <span className="sub-text">서명은 저장 뒤 계약서 보기에서 받습니다</span>}
       </div>
+      {signOn && <SignBox ref={pad} name={form.customerName} />}
 
       <div className="pf-actions">
         <button type="button" className="btn-dark-lg" onClick={save} disabled={saving}>
@@ -319,3 +331,71 @@ export default function PaintContractForm({ onClose }) {
     </div>
   );
 }
+
+// [신화탄성] 등록 전 고객 서명란 (기능 paintSign) — 손가락·펜으로 서명, 등록할 때 그림(PNG)으로 같이 저장
+const SignBox = React.forwardRef(function SignBox({ name }, ref) {
+  const canvas = useRef(null);
+  const drawing = useRef(false);
+  const ink = useRef(false);
+  const [signed, setSigned] = useState(false);
+
+  useEffect(() => {
+    const c = canvas.current;
+    const ratio = window.devicePixelRatio || 1;
+    const { width, height } = c.getBoundingClientRect();
+    c.width = width * ratio;
+    c.height = height * ratio;
+    const ctx = c.getContext('2d');
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#111';
+  }, []);
+
+  const clear = () => {
+    const c = canvas.current;
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    ink.current = false;
+    setSigned(false);
+  };
+  React.useImperativeHandle(ref, () => ({ hasInk: () => ink.current, image: () => canvas.current.toDataURL('image/png'), clear }));
+
+  const point = (e) => {
+    const r = canvas.current.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  const down = (e) => {
+    e.preventDefault();
+    canvas.current.setPointerCapture(e.pointerId);
+    drawing.current = true;
+    const ctx = canvas.current.getContext('2d');
+    ctx.beginPath();
+    ctx.moveTo(...point(e));
+  };
+  const move = (e) => {
+    if (!drawing.current) return;
+    const ctx = canvas.current.getContext('2d');
+    ctx.lineTo(...point(e));
+    ctx.stroke();
+    if (!ink.current) {
+      ink.current = true;
+      setSigned(true);
+    }
+  };
+  const up = () => {
+    drawing.current = false;
+  };
+
+  return (
+    <div className="pf-sign">
+      <div className="pf-sign-head">
+        <b>고객 서명{name ? ` (${name})` : ''}</b>
+        <span className="sub-text">{signed ? '서명됨 — 계약 등록을 누르면 서명완료로 저장됩니다' : '아래 칸에 손가락이나 펜으로 서명해 주세요'}</span>
+        <button type="button" className="btn-text" onClick={clear}>
+          지우기
+        </button>
+      </div>
+      <canvas ref={canvas} className="pf-sign-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+    </div>
+  );
+});

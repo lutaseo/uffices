@@ -6047,6 +6047,8 @@ button.paper-add { font: inherit; }
 .paint-form .money-input { display: flex; align-items: center; gap: 4px; }
 .pf-head th { width: 15%; }
 .pf-head td { font-size: 18px; }
+/* 아파트명·고객명·동호수·연락처는 검은 글씨 (빨간 글씨는 금액·선택 내용만) */
+.pf-head .pf-input, .pf-head input { color: #111; }
 .pf-dongho { white-space: nowrap; }
 .pf-phones { display: grid; gap: 4px; }
 .pf-products th:nth-child(1) { width: 20%; }
@@ -6079,6 +6081,11 @@ button.paper-add { font: inherit; }
 .pf-company th { width: 22%; }
 .pf-date { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 16px 0 6px; font-size: 18px; flex-wrap: wrap; }
 .pf-date .pf-input { width: 170px; }
+.pf-sign { margin: 10px 0 0 auto; max-width: 560px; border: 2px solid #333; background: #fffef5; }
+.pf-sign-head { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #ccc; flex-wrap: wrap; }
+.pf-sign-head .btn-text { margin-left: auto; }
+.pf-sign-canvas { display: block; width: 100%; height: 160px; touch-action: none; cursor: crosshair; }
+select.pf-input { cursor: pointer; }
 .pf-actions { display: flex; justify-content: center; margin-top: 16px; }
 .pf-actions .btn-dark-lg { min-width: 260px; font-size: 18px; }
 @media (max-width: 1000px) {

@@ -604,8 +604,14 @@ export const contracts = {
     if (deposit > final) throw new ApiError('계약금이 최종 금액보다 큽니다.');
     const brands = company.brands?.length ? company.brands : [company.name];
     const category = cats.includes(f.category) ? f.category : cats.find((c) => PAINT_STYLE_CATEGORIES.includes(c)) || cats[0];
+    // [신화탄성] 등록 전 고객 서명 (기능 paintSign): 계약서 화면 아래 서명란에 받은 서명 그림
+    const signature = typeof f.signature === 'string' && f.signature ? f.signature : '';
+    if (signature) {
+      requireFeature(db, user, 'paintSign');
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature) || signature.length > 400000) throw new ApiError('서명 그림이 올바르지 않습니다. 서명을 지우고 다시 해 주세요.');
+    }
     const reasons = [f.voucher && '상품권 2만원', f.reviewDiscount && '카페·단톡방 계약후기 2만원', String(f.event || '').trim()].filter(Boolean);
-    return contracts.create({
+    const view = await contracts.create({
       brand: brands.includes(f.brand) ? f.brand : brands[0],
       category,
       customerName: f.customerName,
@@ -630,6 +636,18 @@ export const contracts = {
       engineerNote: String(f.memo || '').slice(0, 2000),
       ownerId: null,
     });
+    if (!signature) return view;
+    // 서명 붙이기: 고객 링크 서명(esign.sign)과 같은 모양으로 — 서명자·시각·접속 기기·서명 당시 계약 조건
+    const db2 = await loadDb();
+    const c = db2.contracts.find((x) => x.id === view.id);
+    const signerName = String(f.signerName || f.customerName || '').trim().slice(0, 30);
+    const signedAt = nowIso();
+    const terms = contractTermsFor(company, c.brand, [c.category]);
+    c.esign = { status: ESIGN_STATUS.SIGNED, token: newToken(), signerName, signature, signedAt, terms, onSite: true, ...(await clientInfo()) };
+    c.updatedAt = signedAt;
+    addHistory(c, { id: null, name: `고객(${signerName})`, role: 'CUSTOMER' }, '계약서 화면에서 서명 (등록 전)');
+    saveDb(db2);
+    return contractView(c, user, db2);
   },
 
   async create(data) {
