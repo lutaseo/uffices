@@ -6047,6 +6047,8 @@ button.paper-add { font: inherit; }
 .paint-form .money-input { display: flex; align-items: center; gap: 4px; }
 .pf-head th { width: 15%; }
 .pf-head td { font-size: 18px; }
+/* 아파트명·고객명·동호수·연락처는 검은 글씨 (빨간 글씨는 금액·선택 내용만) */
+.pf-head .pf-input, .pf-head input { color: #111; }
 .pf-dongho { white-space: nowrap; }
 .pf-phones { display: grid; gap: 4px; }
 .pf-products th:nth-child(1) { width: 20%; }

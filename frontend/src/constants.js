@@ -70,6 +70,7 @@ export const FEATURES = [
   { key: 'paintContract', label: '[신화탄성] 탄성·페인트 계약서 (시공장소·품질보증·구역, 곰팡이방지·AS보장·후기 페이백, 업체 정보 칸)', on: false },
   { key: 'paintForm', label: '[신화탄성] 계약서 화면으로 계약 등록 (PC·태블릿: 종이 계약서와 같은 한 화면에서 작성, 휴대폰은 기존 등록 화면)', on: false },
   { key: 'paintSign', label: '[신화탄성] 계약서 화면에서 등록 전에 고객 서명 받기 (계약서 아래 서명란 — 서명하고 등록하면 서명완료로 저장)', on: false },
+  { key: 'scheduleButton', label: '[신화탄성] 계약 상세 [수정] 옆 [시공일자] 버튼 (누르면 수정 화면의 시공정보 칸으로 바로 — 시공일자·기사 배정)', on: false },
   { key: 'paintImport', label: '[신화탄성] 계약서 엑셀 일괄 등록 (설정 > 데이터 가져오기: 손글씨 계약서를 옮긴 엑셀 → 계약 · 계약금 입금)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },
