@@ -213,8 +213,9 @@ function normalizeContractInput(db, user, data, existing) {
     memo: data.memo || '',
     customerNote: String(data.customerNote || '').slice(0, 1000), // 고객 참고사항 (계약서·서명 화면에 고객에게 표시)
     // 신화탄성 양식: AS 보장범위(곰팡이·들뜸) / 시공후기 페이백 — 기능 꺼진 업체는 넣지 않음 (수정 때는 예전 값 그대로)
-    //   곰팡이방지 비고(moldNote): 곰팡이방지 살균시공 옆 비고란 (추가 장소 등)
-    ...(paint ? { asCoverage: !!data.asCoverage, reviewPayback: !!data.reviewPayback, moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
+    ...(paint ? { asCoverage: !!data.asCoverage, reviewPayback: !!data.reviewPayback } : {}),
+    // [신화탄성] 곰팡이방지 비고(기능 moldNote): 곰팡이방지 살균시공 옆 비고란 (추가 장소 등) — 꺼진 업체는 넣지 않음 (수정 때는 예전 값 그대로)
+    ...(paint && hasFeature(company, 'moldNote') ? { moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
   };
   if (status === '취소' && !out.cancelReason) throw new ApiError('취소 사유를 입력해 주세요.');
 

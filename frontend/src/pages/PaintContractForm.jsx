@@ -202,7 +202,7 @@ export default function PaintContractForm({ onClose }) {
                 </label>
               ))}
               <span className="sub-text">체크하면 서비스(0원)로 들어갑니다</span>
-              <input className="pf-input pf-mold-note" value={form.moldNote} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="비고 (예: 신발장 추가)" aria-label="곰팡이방지 비고" />
+              {currentHasFeature('moldNote') && <input className="pf-input pf-mold-note" value={form.moldNote} onChange={(e) => set('moldNote', e.target.value)} maxLength={200} placeholder="비고 (예: 신발장 추가)" aria-label="곰팡이방지 비고" />}
             </td>
           </tr>
           <tr>

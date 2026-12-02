@@ -2295,10 +2295,13 @@ test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜�
   assert.equal(got.payments[0].amount, 10000);
   assert.equal(got.customerPhone2, '070-8686-4360');
   assert.equal(got.asCoverage, true);
-  assert.equal(got.moldNote, '신발장 추가', '곰팡이방지 비고');
+  assert.equal(got.moldNote, undefined, '곰팡이방지 비고(moldNote)가 꺼져 있으면 저장 안 함');
   assert.equal(got.reviewPayback, true);
   assert.equal(got.dong, '114');
   assert.match(got.discountReason, /박람회 선착순/);
+  await sup.ok('companies', 'update', good.id, { features: { paintForm: true, moldNote: true } });
+  const withNote = await admin.ok('contracts', 'createPaint', { ...form, customerPhone: '010-5322-8824' });
+  assert.equal((await admin.ok('contracts', 'get', withNote.id)).moldNote, '신발장 추가', '[신화탄성] 곰팡이방지 비고: 켜면 저장');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
