@@ -2269,6 +2269,38 @@ test('자료 기억해 두기(dbCache): 다른 서버가 DB 를 직접 고치거
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
+test('[신화탄성] 계약서 화면 등록(paintForm): 꺼지면 막힘, 켜면 제품·시공장소·곰팡이방지·최종금액·계약금·연락처②로 계약, 계약서는 신화탄성 양식', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const form = {
+    aptName: '화양 스타힐스', dong: '114', ho: '2204', customerName: '양식고객', customerPhone: '010-5322-8823', customerPhone2: '070-8686-4360',
+    products: [{ name: '에코그리트', selected: true, places: ['베란다', '대피실', '세탁실', '실외기실'], warranty: '13년', price: '900000', zone: '4구역' }, { name: '그리트스톤', selected: false, price: '800000' }],
+    molds: ['드레스룸', '펜트리'], asCoverage: true, voucher: true, reviewDiscount: true, event: '박람회 선착순 10% + 업그레이드 10만원',
+    finalAmount: '660000', depositMethod: '계좌이체', deposit: '10000', reviewPayback: true, contractDate: '2026-09-07', category: '탄성',
+  };
+  const off = await admin('contracts', 'createPaint', form);
+  assert.equal(off.status, 403, '기능이 꺼지면 막힘');
+  await sup.ok('companies', 'update', good.id, { features: { paintForm: true } });
+  const noPick = await admin('contracts', 'createPaint', { ...form, products: [{ name: '에코그리트', selected: false, price: '900000' }] });
+  assert.equal(noPick.status, 400, '제품 선택 없으면 안내');
+  const c = await admin.ok('contracts', 'createPaint', form);
+  const got = await admin.ok('contracts', 'get', c.id);
+  assert.equal(got.lineItems[0].name, '에코그리트');
+  assert.deepEqual(got.lineItems[0].places, ['베란다', '대피실', '세탁실', '실외기실'], 'paintForm 만 켜도 시공장소 저장');
+  assert.equal(got.lineItems[0].warranty, '13년');
+  assert.equal(got.lineItems.length, 3, '곰팡이방지 2줄');
+  assert.equal(got.totalAmount, 900000);
+  assert.equal(got.totalAmount - got.discount, 660000, '실계약금 = 금액');
+  assert.equal(got.payments[0].amount, 10000);
+  assert.equal(got.customerPhone2, '070-8686-4360');
+  assert.equal(got.asCoverage, true);
+  assert.equal(got.reviewPayback, true);
+  assert.equal(got.dong, '114');
+  assert.match(got.discountReason, /박람회 선착순/);
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});
+
 test('업체별 따로 저장(parallelSave): 두 업체가 동시에 계약을 만들어도 번호가 겹치지 않고 번호표가 맞음', async () => {
   const other = client();
   await other.ok('auth', 'login', 'otheradmin', 'other1234', 'other-co');

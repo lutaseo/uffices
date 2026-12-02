@@ -5,6 +5,7 @@ import { ROLES, isOwnScopeOnly } from '../auth/permissions.js';
 import SearchFilter, { EMPTY_FILTER } from '../components/SearchFilter.jsx';
 import ContractTable from '../components/ContractTable.jsx';
 import ContractEditor from './ContractEditor.jsx';
+import PaintContractForm from './PaintContractForm.jsx';
 import ContractDetail from './ContractDetail.jsx';
 import ContractViewModal from '../components/ContractViewModal.jsx';
 import KakaoModal from '../components/KakaoModal.jsx';
@@ -59,6 +60,10 @@ export default function ContractPage({ route }) {
     if (!can('contract.create')) return <NoPermission />;
     const from = query.get('from');
     const category = query.get('category') || '';
+    // [신화탄성] 계약서 화면 등록 (기능 paintForm): PC·태블릿에서 새 계약은 종이 계약서 모양 한 화면으로
+    //   휴대폰(폭 768px 미만)·[+ 시공 추가]·'기존 등록 화면으로'(?classic=1)는 원래 등록 화면
+    const wide = typeof window === 'undefined' || window.innerWidth >= 768;
+    if (currentHasFeature('paintForm') && wide && !from && query.get('classic') !== '1') return <PaintContractForm key="paint-new" onClose={closeEditor} />;
     return <ContractEditor key={`new-${from || ''}-${category}`} contractId={null} prefillFrom={from} prefillCategory={category} engineers={engineers} onClose={closeEditor} />;
   }
   const edit = match('/contracts/:id/edit', path);

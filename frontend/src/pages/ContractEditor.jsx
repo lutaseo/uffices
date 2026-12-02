@@ -61,7 +61,7 @@ const CIRCLED = ['①', '②', '③'];
 const firstPayment = () => ({ date: today(), kind: '계약금', method: PAYMENT_METHODS[0], amount: '', memo: '' });
 const hasPaid = (payments) => (payments || []).some((p) => Number(p.amount) > 0);
 // 신화탄성 탄성·페인트 계약서 칸 (기능 paintContract 가 켜진 업체의 탄성·페인트 시공)
-const paintOn = (category) => PAINT_STYLE_CATEGORIES.includes(category) && currentHasFeature('paintContract');
+const paintOn = (category) => PAINT_STYLE_CATEGORIES.includes(category) && (currentHasFeature('paintContract') || currentHasFeature('paintForm'));
 
 // 실계약금 (시공총액 − 할인 − 상품권, 상품내역이 있으면 그 합계) — 0원 이하면 입금 없이 저장 가능 (정회원 무상 시공 등)
 const actualOf = (w) => {

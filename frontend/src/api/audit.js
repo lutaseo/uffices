@@ -24,6 +24,7 @@ export const skipAudit = (name) => NO_AUDIT.has(name) || NO_AUDIT_SERVICES.has(S
 // 요청 이름 → 작업 이름 (없으면 '저장')
 const ACTIONS = {
   'contracts.create': '계약 등록',
+  'contracts.createPaint': '계약 등록 (신화탄성 계약서 화면)',
   'fairs.save': '박람회 일정 저장',
   'fairs.remove': '박람회 일정 삭제',
   'contracts.update': '계약 수정',

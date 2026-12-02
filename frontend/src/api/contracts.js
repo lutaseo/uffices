@@ -16,6 +16,8 @@ import {
   COMPANY_DOC_FIELDS,
   PAINT_PLACES,
   PAINT_STYLE_CATEGORIES,
+  paintStyleOn,
+  MOLD_ROOMS,
   moldLineName,
   ESIGN_STATUS,
   MAX_SCHEDULE_STEPS,
@@ -149,7 +151,7 @@ function assertSchedulesAssignable(db, user, schedules, prev = [], contractId) {
 function normalizeContractInput(db, user, data, existing) {
   const company = db.companies.find((c) => c.id === user.companyId);
   const brands = company.brands?.length ? company.brands : [company.name];
-  const paint = hasFeature(company, 'paintContract'); // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백)
+  const paint = paintStyleOn(company); // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백)
 
   // 계약자명은 등록 후 수정 불가
   const customerName = existing ? existing.customerName : String(data.customerName || '').trim();
@@ -582,6 +584,52 @@ export const contracts = {
     const view = contractView(c, user, db);
     if (c.esign?.signature) view.esign.signature = c.esign.signature;
     return view;
+  },
+
+  // 신화탄성 계약서 화면(기능 paintForm)에서 등록 — 종이 계약서 칸 그대로 받아 계약으로 만듦
+  //   제품 하나 선택(시공장소·품질보증·금액·구역) + 곰팡이방지(서비스 0원 줄) + AS 보장 + 최종 금액(할인으로 맞춤) + 계약금 + 후기 페이백
+  async createPaint(f = {}) {
+    const { db, user } = await authorize('contract.create');
+    requireFeature(db, user, 'paintForm');
+    const company = companyOf(db, user);
+    const cats = companyCategories(company);
+    const money = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d]/g, '')) || 0));
+    const pick = (Array.isArray(f.products) ? f.products : []).find((p) => p && p.selected);
+    if (!pick || !String(pick.name || '').trim()) throw new ApiError('제품을 선택해 주세요.');
+    const price = money(pick.price);
+    if (!price) throw new ApiError('선택한 제품의 금액을 입력해 주세요.');
+    const final = String(f.finalAmount ?? '').trim() === '' ? price : money(f.finalAmount);
+    if (final > price) throw new ApiError('최종 금액이 기본 시공 금액보다 큽니다.');
+    const deposit = money(f.deposit);
+    if (deposit > final) throw new ApiError('계약금이 최종 금액보다 큽니다.');
+    const brands = company.brands?.length ? company.brands : [company.name];
+    const category = cats.includes(f.category) ? f.category : cats.find((c) => PAINT_STYLE_CATEGORIES.includes(c)) || cats[0];
+    const reasons = [f.voucher && '상품권 2만원', f.reviewDiscount && '카페·단톡방 계약후기 2만원', String(f.event || '').trim()].filter(Boolean);
+    return contracts.create({
+      brand: brands.includes(f.brand) ? f.brand : brands[0],
+      category,
+      customerName: f.customerName,
+      customerPhone: f.customerPhone,
+      customerPhone2: f.customerPhone2,
+      aptName: f.aptName,
+      dong: f.dong,
+      ho: f.ho,
+      aptType: f.aptType,
+      contractDate: f.contractDate,
+      status: '미정',
+      lineItems: [
+        { productId: null, name: String(pick.name).trim(), detail: '', qty: 1, unitPrice: price, places: pick.places || [], warranty: pick.warranty || '', zone: pick.zone || '' },
+        ...MOLD_ROOMS.filter((r) => (f.molds || []).includes(r)).map((room) => ({ productId: null, name: moldLineName(room), detail: '서비스', qty: 1, unitPrice: 0 })),
+      ],
+      discount: price - final,
+      discountReason: reasons.join(' · ').slice(0, 100),
+      voucher: 0,
+      payments: deposit ? [{ kind: '계약금', method: PAYMENT_METHODS.includes(f.depositMethod) ? f.depositMethod : PAYMENT_METHODS[0], amount: deposit, date: f.contractDate }] : [],
+      asCoverage: !!f.asCoverage,
+      reviewPayback: !!f.reviewPayback,
+      engineerNote: String(f.memo || '').slice(0, 2000),
+      ownerId: null,
+    });
   },
 
   async create(data) {
@@ -1144,7 +1192,7 @@ export const esign = {
         address: company.address,
         ...Object.fromEntries(COMPANY_DOC_FIELDS.map((k) => [k, company[k] || ''])), // 신화탄성 양식 계약서 하단 업체 정보
         code: company.code,
-        ...(hasFeature(company, 'paintContract') ? { features: { paintContract: true } } : {}), // 서명 화면도 같은 계약서 양식
+        ...(paintStyleOn(company) ? { features: { paintContract: true } } : {}), // 서명 화면도 같은 계약서 양식
         contractTerms: { [brand]: clone(company.contractTerms?.[brand] || []) },
       },
     };

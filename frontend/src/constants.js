@@ -19,7 +19,9 @@ export const REVIEW_PAYBACK = 20000; // 시공 후기이벤트 참여 페이백
 // 계약서 하단 업체 정보 (운영자가 업체 등록·수정에서 입력): 업태 / 종목 / 고객센터 / 휴대번호 / 빠른문의
 export const COMPANY_DOC_FIELDS = ['bizType', 'bizItem', 'csPhone', 'mobile', 'quickPhone'];
 // 이 업체·구분이 신화탄성 양식인지 (기능이 켜져 있고 구분이 탄성·페인트)
-export const isPaintStyle = (company, category) => PAINT_STYLE_CATEGORIES.includes(category) && hasFeature(company, 'paintContract');
+// 신화탄성 양식이 켜진 업체: 계약서 양식 기능(paintContract) 또는 계약서 화면 등록(paintForm) — 등록 화면만 켜도 계약서는 같은 양식
+export const paintStyleOn = (company) => hasFeature(company, 'paintContract') || hasFeature(company, 'paintForm');
+export const isPaintStyle = (company, category) => PAINT_STYLE_CATEGORIES.includes(category) && paintStyleOn(company);
 
 // 매입·재고 구분: 여러 시공에 같이 쓰는 비용(공통) + 업체의 시공 구분
 //   박람회: 박람회 참가비·부스비 등 (매입) / 박람회 현장 판매 등 (매출)
@@ -64,6 +66,7 @@ export const FEATURES = [
   { key: 'dbCache', label: '자료 기억해 두기 (서버가 업체 자료를 기억하고 바뀐 것만 DB에서 읽음 — DB 전송량 절약)', on: true },
   { key: 'parallelSave', label: '업체별 따로 저장 (다른 업체 저장을 기다리지 않음 — 끄면 예전처럼 모든 업체가 한 줄)', on: true },
   { key: 'paintContract', label: '신화탄성 탄성·페인트 계약서 (시공장소·품질보증·구역, 곰팡이방지·AS보장·후기 페이백, 업체 정보 칸)', on: false },
+  { key: 'paintForm', label: '신화탄성 계약서 화면으로 계약 등록 (PC·태블릿: 종이 계약서와 같은 한 화면에서 작성, 휴대폰은 기존 등록 화면)', on: false },
   { key: 'paintImport', label: '신화탄성 계약서 엑셀 일괄 등록 (설정 > 데이터 가져오기: 손글씨 계약서를 옮긴 엑셀 → 계약 · 계약금 입금)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },
@@ -213,7 +216,7 @@ export function brandTerms(company, brand) {
 //   맞는 구분 묶음이 없으면(예: 나노코팅) 중요 조항만, 중요 조항도 없으면 전체
 export function contractTermsFor(company, brand, categories = []) {
   // 신화탄성 양식(기능 paintContract) 탄성·페인트 계약서: 운영자가 조건을 넣지 않았으면 신화탄성 계약서 비고 조항
-  if (hasFeature(company, 'paintContract') && termsSource(company, brand) === 'default' && categories.length && categories.every((c) => PAINT_STYLE_CATEGORIES.includes(c))) {
+  if (paintStyleOn(company) && termsSource(company, brand) === 'default' && categories.length && categories.every((c) => PAINT_STYLE_CATEGORIES.includes(c))) {
     return PAINT_TERMS.map((t) => t.replace('{업체}', company?.name || brand || '시공사'));
   }
   const list = brandTerms(company, brand);

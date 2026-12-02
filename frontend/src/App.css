@@ -6030,3 +6030,60 @@ button.paper-add { font: inherit; }
 .photo-cleanup-clear { padding: 8px 14px; border: 1px solid #e5484d; border-radius: 8px; }
 .photo-cleanup-clear:disabled { opacity: 0.4; cursor: not-allowed; }
 .photo-cleanup-empty { color: #6b7280; text-align: center; padding: 28px 0; }
+
+/* [신화탄성] 계약서 화면으로 계약 등록 (기능 paintForm) — 종이 계약서 모양 */
+.paint-form { max-width: 1100px; margin: 0 auto; background: #fff; color: #111; }
+.paint-form-bar { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.paint-form-title { text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 4px; margin: 6px 0 18px; }
+.pf-table { width: 100%; border-collapse: collapse; border: 2px solid #333; margin-bottom: 12px; table-layout: fixed; }
+.pf-table th, .pf-table td { border: 1px solid #555; padding: 6px 8px; vertical-align: middle; font-size: 15px; }
+.pf-table th { background: #ececec; font-weight: 600; text-align: center; }
+.pf-table caption { caption-side: top; background: #ececec; border: 2px solid #333; border-bottom: none; padding: 8px; font-weight: 700; font-size: 16px; }
+.pf-input { width: 100%; border: 1px solid transparent; border-bottom: 1px dashed #bbb; background: #fffef6; padding: 6px 8px; font-size: 16px; color: #b00000; font-weight: 600; box-sizing: border-box; }
+.pf-input:focus { outline: none; border: 1px solid #c00; background: #fff; }
+.pf-input.sm { width: 80px; text-align: center; margin: 0 4px; }
+.pf-input.xs { width: 70px; text-align: center; margin: 0 4px; }
+.pf-input.money { text-align: right; }
+.paint-form .money-input { display: flex; align-items: center; gap: 4px; }
+.pf-head th { width: 15%; }
+.pf-head td { font-size: 18px; }
+.pf-dongho { white-space: nowrap; }
+.pf-phones { display: grid; gap: 4px; }
+.pf-products th:nth-child(1) { width: 20%; }
+.pf-products th:nth-child(2) { width: 22%; }
+.pf-products th:nth-child(3) { width: 12%; }
+.pf-products th:nth-child(4) { width: 7%; }
+.pf-products th:nth-child(5) { width: 18%; }
+.pf-products tr.on td { background: #fff4f4; }
+.pf-product { text-align: center; line-height: 1.25; }
+.pf-product small { display: block; font-size: 12px; color: #444; }
+.pf-product strong { display: block; font-size: 24px; letter-spacing: 6px; font-weight: 800; }
+.pf-places { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 4px; }
+.pf-places label, .pf-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+.pf-checks label { margin-right: 22px; }
+.paint-form input[type='checkbox'], .paint-form input[type='radio'] { width: 20px; height: 20px; accent-color: #c00; }
+.pf-warranty { text-align: center; }
+.pf-warranty .pf-input { display: block; margin: 4px auto 0; }
+.pf-select { text-align: center; }
+.pf-select input[type='checkbox'] { width: 28px; height: 28px; }
+.pf-amounts th:nth-child(1) { width: 25%; }
+.pf-amounts th:nth-child(3) { width: 32%; }
+.pf-red { color: #b00000; font-weight: 700; }
+.pf-num { text-align: right; font-size: 20px; }
+.pf-total td .pf-input { font-size: 22px; text-align: center; }
+.pf-event-total textarea { font-size: 18px; text-align: center; resize: vertical; }
+.pf-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pf-terms { border: 2px solid #333; padding: 8px 12px; font-size: 13px; line-height: 1.5; }
+.pf-terms p { margin: 2px 0; white-space: pre-wrap; }
+.pf-company { margin-bottom: 0; }
+.pf-company th { width: 22%; }
+.pf-date { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 16px 0 6px; font-size: 18px; flex-wrap: wrap; }
+.pf-date .pf-input { width: 170px; }
+.pf-actions { display: flex; justify-content: center; margin-top: 16px; }
+.pf-actions .btn-dark-lg { min-width: 260px; font-size: 18px; }
+@media (max-width: 1000px) {
+  .pf-bottom { grid-template-columns: 1fr; }
+  .pf-product strong { font-size: 19px; letter-spacing: 3px; }
+  .pf-places { grid-template-columns: 1fr; }
+}
+.pf-input::placeholder { color: #c4c4c4; font-weight: 400; }
