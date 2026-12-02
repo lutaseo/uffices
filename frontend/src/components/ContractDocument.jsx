@@ -19,7 +19,8 @@ const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 export default function ContractDocument({ contract, contracts, company, showAmount = true, showStatus = false }) {
   const list = contracts?.length ? contracts : [contract];
   // 신화탄성 양식(기능 paintContract)인 업체의 탄성·페인트 계약은 신화탄성 종이 계약서와 같은 양식
-  if (list.every((c) => isPaintStyle(company, c.category))) {
+  //   그 양식으로 쓴 계약(paintDoc)은 나중에 기능을 꺼도 같은 양식으로 고정
+  if (list.every((c) => c.paintDoc || isPaintStyle(company, c.category))) {
     return <PaintDocument list={list} company={company} showAmount={showAmount} showStatus={showStatus} />;
   }
   const first = list[0];

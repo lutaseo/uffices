@@ -151,7 +151,8 @@ function assertSchedulesAssignable(db, user, schedules, prev = [], contractId) {
 function normalizeContractInput(db, user, data, existing) {
   const company = db.companies.find((c) => c.id === user.companyId);
   const brands = company.brands?.length ? company.brands : [company.name];
-  const paint = paintStyleOn(company); // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백)
+  // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백) — 신화탄성 양식으로 쓴 계약(paintDoc)은 기능을 꺼도 칸 값 유지
+  const paint = paintStyleOn(company) || !!existing?.paintDoc;
 
   // 계약자명은 등록 후 수정 불가
   const customerName = existing ? existing.customerName : String(data.customerName || '').trim();
@@ -218,6 +219,8 @@ function normalizeContractInput(db, user, data, existing) {
     ...(paint ? { moldNote: String(data.moldNote || '').trim().slice(0, 200) } : {}),
   };
   if (status === '취소' && !out.cancelReason) throw new ApiError('취소 사유를 입력해 주세요.');
+  // [신화탄성] 계약서 양식 고정(paintDoc): 신화탄성 양식으로 쓴 탄성·페인트 계약은 나중에 기능을 꺼도 계약서·서명 화면이 그 양식 그대로
+  out.paintDoc = PAINT_STYLE_CATEGORIES.includes(out.category) && (paint || !!existing?.paintDoc);
 
   if (can(user, 'contract.amount')) {
     const blank = (l) => !String(l.name || '').trim();
