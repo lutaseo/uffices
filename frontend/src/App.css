@@ -4302,7 +4302,7 @@ input[type='month'] {
 }
 
 .cust-paint-doc { overflow-x: auto; margin: 10px 0; }
-.cust-paint-doc .contract-doc { min-width: 560px; }
+.cust-paint-doc .contract-doc { min-width: 0; }
 .cust-table {
   width: 100%;
   border-collapse: collapse;
@@ -6117,8 +6117,60 @@ select.pf-input { cursor: pointer; }
 .paint-scope-detail { font-weight: 600; color: #333; }
 .paint-scope-places { display: flex; flex-wrap: wrap; gap: 4px; }
 .paint-scope-places span { background: #e8f0ff; color: #1d4ed8; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
-.paint-scope-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
-.paint-scope-row b { min-width: 9em; }
+.paint-scope-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 2px; border-bottom: 1px dashed #e2e6ee; }
+.paint-scope-row:last-child { border-bottom: none; }
+.paint-scope-row b { word-break: keep-all; color: #334155; }
+.paint-scope-vals { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.paint-scope-table td { word-break: keep-all; }
 .paint-scope-row span { color: #999; }
 .paint-scope-row span.on { color: #111; font-weight: 700; }
 .line-scope-text { color: #1d4ed8; font-weight: 600; }
+
+/* [신화탄성] 계약서 폰 화면 정리 (600px 이하): 표가 칸마다 꺾여 어긋나지 않게
+   - 제품 표: 머리줄 숨기고 제품마다 카드처럼 [항목명 | 값]
+   - 곰팡이방지·AS·금액표: 항목명 칸 넓게, 금액은 오른쪽 끝에 */
+@media screen and (max-width: 600px) {
+  .paint-doc { font-size: 14px; }
+  .paint-doc .doc-title { font-size: 22px; letter-spacing: 2px; }
+  .paint-doc .doc-table th { white-space: normal; word-break: keep-all; }
+  .paint-doc .doc-table > tbody > tr { grid-template-columns: 104px minmax(0, 1fr); }
+  .paint-doc .doc-table > thead { display: none; }
+
+  .paint-products > tbody > tr.paint-prod-row {
+    grid-template-columns: 1fr;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  .paint-products > tbody > tr.paint-prod-row > td {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 10px;
+    text-align: left;
+    white-space: normal;
+  }
+  .paint-products > tbody > tr.paint-prod-row > td::before {
+    content: attr(data-label);
+    color: #64748b;
+    font-weight: 600;
+  }
+  .paint-products > tbody > tr.paint-prod-row > td.paint-product {
+    display: block;
+    background: #f1f5f9;
+    padding: 8px 10px;
+  }
+  .paint-products > tbody > tr.paint-prod-row > td.paint-product::before { content: none; }
+  .paint-products > tbody > tr.paint-prod-row > td.text-right { text-align: left !important; }
+  .paint-places-list { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .paint-places-cell span { min-width: 0; }
+  .paint-check { margin-right: 10px; }
+  .paint-mold-note { margin: 4px 0 0; }
+
+  .paint-doc .paint-amounts > tbody > tr { grid-template-columns: 104px minmax(0, 1fr) auto; align-items: stretch; }
+  .paint-amounts > tbody > tr > td.text-right { white-space: nowrap; padding-left: 6px; }
+  .paint-amounts caption { display: block; text-align: center; }
+
+  .paint-doc .paint-company > tbody > tr { grid-template-columns: 88px minmax(0, 1fr); }
+
+  .paint-doc .doc-sign { flex-direction: column; align-items: center; gap: 8px; }
+  .paint-doc .doc-sign-names { text-align: left; align-self: stretch; }
+}

@@ -344,22 +344,24 @@ function PaintDocument({ list, company, showAmount, showStatus, noSign }) {
             </tr>
           )}
           {products.map((l, i) => (
-            <tr key={i}>
+            <tr key={i} className="paint-prod-row">
               <td className="paint-product">
                 <strong>{l.name}</strong>
                 {l.detail && <div className="sub-text pre-wrap">{l.detail}</div>}
                 {l.qty > 1 && <div className="sub-text">수량 {l.qty}</div>}
               </td>
-              <td className="paint-places-cell">
-                {PAINT_PLACES.map((pl) => (
-                  <span key={pl} className={(l.places || []).includes(pl) ? 'on' : ''}>
-                    {box((l.places || []).includes(pl))} {pl}
-                  </span>
-                ))}
+              <td className="paint-places-cell" data-label="시공장소">
+                <div className="paint-places-list">
+                  {PAINT_PLACES.map((pl) => (
+                    <span key={pl} className={(l.places || []).includes(pl) ? 'on' : ''}>
+                      {box((l.places || []).includes(pl))} {pl}
+                    </span>
+                  ))}
+                </div>
               </td>
-              <td className="nowrap">A/S{l.warranty ? ` (${l.warranty})` : ''}</td>
-              {amountOn && <td className="text-right nowrap">{won(l.qty * l.unitPrice)}원</td>}
-              <td>{l.zone || ''}</td>
+              <td className="nowrap" data-label="품질보증">A/S{l.warranty ? ` (${l.warranty})` : ''}</td>
+              {amountOn && <td className="text-right nowrap" data-label="금액">{won(l.qty * l.unitPrice)}원</td>}
+              <td data-label="비고(구역)">{l.zone || '-'}</td>
             </tr>
           ))}
           <tr>
@@ -370,7 +372,7 @@ function PaintDocument({ list, company, showAmount, showStatus, noSign }) {
                   {box(lines.some((l) => l.name === moldLineName(room)))} {room} {manwon(lines.find((l) => l.name === moldLineName(room))?.unitPrice || MOLD_PRICE)}
                 </span>
               ))}
-              {list.find((c) => c.moldNote)?.moldNote && <span className="paint-mold-note">비고: {list.find((c) => c.moldNote).moldNote}</span>}
+              {list.find((c) => c.moldNote)?.moldNote && <div className="paint-mold-note">비고: {list.find((c) => c.moldNote).moldNote}</div>}
             </td>
           </tr>
           <tr>
