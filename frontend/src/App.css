@@ -6108,3 +6108,17 @@ select.pf-input { cursor: pointer; }
   .pf-places { grid-template-columns: 1fr; }
 }
 .pf-input::placeholder { color: #c4c4c4; font-weight: 400; }
+
+/* [신화탄성] 시공범위 (계약 상세·기사모바일) */
+.paint-scope { display: flex; flex-direction: column; gap: 6px; }
+.paint-scope-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.paint-scope-table th, .paint-scope-table td { border: 1px solid #d6dbe3; padding: 6px 8px; text-align: left; vertical-align: top; }
+.paint-scope-table th { background: #f3f5f9; font-weight: 700; white-space: nowrap; }
+.paint-scope-detail { font-weight: 600; color: #333; }
+.paint-scope-places { display: flex; flex-wrap: wrap; gap: 4px; }
+.paint-scope-places span { background: #e8f0ff; color: #1d4ed8; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
+.paint-scope-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.paint-scope-row b { min-width: 9em; }
+.paint-scope-row span { color: #999; }
+.paint-scope-row span.on { color: #111; font-weight: 700; }
+.line-scope-text { color: #1d4ed8; font-weight: 600; }

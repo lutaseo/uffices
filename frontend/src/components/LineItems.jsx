@@ -6,6 +6,9 @@ import { won } from '../utils/format.js';
 //   글자는 모두 진하게(굵게), 상세품목도 흐리지 않게 (현장에서 잘 보이도록)
 const ADDON = '추가시공품목';
 export const isAddonLine = (l) => l.kind === ADDON;
+// [신화탄성] 줄마다 시공장소·품질보증·구역 (신화탄성 양식으로 쓴 계약만 이 값이 있음)
+const scopeText = (l) =>
+  [(l.places || []).join('·'), l.warranty && `A/S ${l.warranty}`, l.zone].filter(Boolean).join(' / ');
 
 // kind: '패키지' | '추가시공품목', withDetail: 상세품목까지 보여 줄지, extra: 추가시공품목 칸 아래 붙는 '추가 시공내용' 글
 // showTotal: 칸 아래에 그 칸 품목들의 금액 합계 (금액을 볼 수 있는 사람만 — 금액 숨김이면 단가가 없어 표시 안 됨)
@@ -18,6 +21,7 @@ export default function LineItems({ lines, kind, withDetail = true, extra, showT
           {l.name}
           {l.qty > 1 && ` x${l.qty}`}
           {withDetail && l.detail && <span className="line-detail-text"> — {l.detail}</span>}
+          {scopeText(l) && <div className="line-scope-text">{scopeText(l)}</div>}
         </div>
       ))}
       {extra && <div className="pre-wrap">{extra}</div>}
