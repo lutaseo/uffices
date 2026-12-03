@@ -2300,9 +2300,22 @@ test('[신화탄성] 계약서 화면 등록(paintContract): 꺼지면 막힘, �
   assert.equal(got.dong, '114');
   assert.match(got.discountReason, /박람회 선착순/);
   assert.equal(got.paintDoc, true, '신화탄성 양식으로 쓴 계약 표시');
+  // 기사모바일 계약 상세: 계약서 그대로 시공범위(시공장소·품질보증·구역·곰팡이방지 비고·AS 보장) 표시용 자료
+  const gongId = (await admin.ok('engineers', 'list')).find((e) => e.loginId === 'gong').id;
+  await admin.ok('contracts', 'update', c.id, { ...got, schedules: [{ date: '2027-05-12', time: '09:00', assignType: 'engineer', engineerId: gongId }] });
+  const eng = client();
+  await eng.ok('auth', 'login', 'gong', 'gong1234', '', 'engineer');
+  const ev = (await eng.ok('engineerApp', 'contract', c.id)).contracts.find((x) => x.id === c.id);
+  assert.equal(ev.paintDoc, true, '기사 화면도 신화탄성 계약 표시');
+  assert.deepEqual(ev.lineItems[0].places, ['베란다', '대피실', '세탁실', '실외기실'], '기사 화면 시공장소');
+  assert.equal(ev.lineItems[0].warranty, '13년');
+  assert.equal(ev.lineItems[0].zone, '4구역', '기사 화면 구역');
+  assert.equal(ev.moldNote, '신발장 추가');
+  assert.equal(ev.asCoverage, true);
+  assert.equal(ev.lineItems[0].unitPrice, undefined, '기사 화면에 줄 단가는 보내지 않음');
   await sup.ok('companies', 'update', good.id, { features: {} });
   // 기능을 꺼도 그 계약은 신화탄성 양식 그대로 (표시 유지, 고객 서명 화면도 같은 양식)
-  await admin.ok('contracts', 'update', c.id, { ...got, memo: '기능 끈 뒤 수정' });
+  await admin.ok('contracts', 'update', c.id, { ...(await admin.ok('contracts', 'get', c.id)), memo: '기능 끈 뒤 수정' });
   const kept = await admin.ok('contracts', 'get', c.id);
   assert.equal(kept.paintDoc, true, '기능을 끄고 수정해도 양식 고정');
   assert.equal(kept.lineItems[0].warranty, '13년', '신화탄성 칸 값도 그대로');

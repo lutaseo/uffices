@@ -13,6 +13,7 @@ import { useRefreshOnReturn } from '../utils/useRefreshOnReturn.js';
 import PhotoViewer from '../components/PhotoViewer.jsx';
 import WorkRecord from '../components/WorkRecord.jsx';
 import LineItems from '../components/LineItems.jsx';
+import PaintScope from '../components/PaintScope.jsx';
 import InstallCard from '../components/InstallCard.jsx';
 import MapLink from '../components/MapLink.jsx';
 
@@ -716,6 +717,14 @@ function ContractView({ id, step }) {
               <LineItems lines={c.lineItems} kind="추가시공품목" extra={c.items} />
             </td>
           </tr>
+          {c.paintDoc && (
+            <tr>
+              <th>[신화탄성] 시공범위</th>
+              <td colSpan={5}>
+                <PaintScope contract={c} />
+              </td>
+            </tr>
+          )}
           <tr>
             <th>계약금액</th>
             <td colSpan={5}>

@@ -422,7 +422,17 @@ function engineerContractView(db, me, c) {
     address: formatAddress(c),
     aptName: c.aptName || '', // [지도] 검색용 (동·호 없이)
     moveInDate: c.moveInDate || '',
-    lineItems: (c.lineItems || []).map((l) => ({ name: l.name, detail: l.detail || '', qty: l.qty, ...(l.kind ? { kind: l.kind } : {}) })),
+    lineItems: (c.lineItems || []).map((l) => ({
+      name: l.name,
+      detail: l.detail || '',
+      qty: l.qty,
+      ...(l.kind ? { kind: l.kind } : {}),
+      // [신화탄성] 시공장소·품질보증·구역 (계약서 그대로 현장에서 보도록)
+      ...(l.places?.length ? { places: l.places } : {}),
+      ...(l.warranty ? { warranty: l.warranty } : {}),
+      ...(l.zone ? { zone: l.zone } : {}),
+    })),
+    ...(c.paintDoc ? { paintDoc: true, moldNote: c.moldNote || '', asCoverage: !!c.asCoverage } : {}),
     items: c.items || '',
     customerNote: c.customerNote || '',
     engineerNote: c.engineerNote || '',

@@ -16,6 +16,7 @@ import ContractViewModal from '../components/ContractViewModal.jsx';
 import { PAPER_MAX } from '../components/PaperPhotos.jsx';
 import PhotoViewer from '../components/PhotoViewer.jsx';
 import LineItems from '../components/LineItems.jsx';
+import PaintScope from '../components/PaintScope.jsx';
 import MapLink from '../components/MapLink.jsx';
 import WorkRecord from '../components/WorkRecord.jsx';
 import { compressImage, paperPhotoOptions } from '../utils/image.js';
@@ -269,6 +270,14 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
               <LineItems lines={(selected.lineItems || [])} kind="추가시공품목" extra={selected.items} showTotal={showAmount && currentHasFeature('lineAmounts')} />
             </td>
           </tr>
+          {selected.paintDoc && (
+            <tr>
+              <th>[신화탄성] 시공범위</th>
+              <td colSpan={5}>
+                <PaintScope contract={selected} />
+              </td>
+            </tr>
+          )}
           {showAmount && (
             <tr>
               <th>계약금액</th>
