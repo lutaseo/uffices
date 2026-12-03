@@ -50,6 +50,7 @@ export default function PaintScope({ contract: c }) {
       )}
       <div className="paint-scope-row">
         <b>곰팡이방지 살균시공</b>
+        <div className="paint-scope-vals">
         {MOLD_ROOMS.map((room) => {
           const l = lines.find((x) => x.name === moldLineName(room));
           return (
@@ -59,16 +60,17 @@ export default function PaintScope({ contract: c }) {
             </span>
           );
         })}
+        </div>
       </div>
       {c.moldNote && (
         <div className="paint-scope-row">
           <b>곰팡이방지 비고</b>
-          <span className="on pre-wrap">{c.moldNote}</span>
+          <div className="paint-scope-vals"><span className="on pre-wrap">{c.moldNote}</span></div>
         </div>
       )}
       <div className="paint-scope-row">
         <b>AS 보장범위</b>
-        <span className={c.asCoverage ? 'on' : ''}>{mark(!!c.asCoverage)} 곰팡이, 들뜸 AS보장</span>
+        <div className="paint-scope-vals"><span className={c.asCoverage ? 'on' : ''}>{mark(!!c.asCoverage)} 곰팡이, 들뜸 AS보장</span></div>
       </div>
     </div>
   );
