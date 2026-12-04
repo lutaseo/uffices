@@ -1109,6 +1109,22 @@ optgroup {
   font-size: 15px;
 }
 
+.login-form .login-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login-form .login-remember input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
 .login-form button {
   height: 48px;
   background: transparent;

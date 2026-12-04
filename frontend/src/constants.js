@@ -69,6 +69,7 @@ export const FEATURES = [
   { key: 'smallPhotos', label: '사진 더 작게 저장 (사진 1장 약 150KB, 실물 계약서 약 300KB — 끄면 약 300KB · 500KB)', on: true },
   { key: 'dbCache', label: '자료 기억해 두기 (서버가 업체 자료를 기억하고 바뀐 것만 DB에서 읽음 — DB 전송량 절약)', on: true },
   { key: 'parallelSave', label: '업체별 따로 저장 (다른 업체 저장을 기다리지 않음 — 끄면 예전처럼 모든 업체가 한 줄)', on: true },
+  { key: 'rememberLoginId', label: '[더좋은집] 로그인 아이디·비밀번호 저장 (로그인 화면에 \'아이디·비밀번호 저장\' 체크 — 이 기기에서 다음 로그인 때 미리 채워짐, 비밀번호는 브라우저 비밀번호 보관함에)', on: false },
   { key: 'paintContract', label: '[신화탄성] 신화탄성 계약 기능 (탄성·페인트 계약서 양식 · 계약서 화면으로 등록 · 등록 전 고객 서명 · 품질보증·곰팡이방지 비고 · 계약 상세 [시공일자] 버튼 · 계약서 엑셀 일괄 등록)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },
