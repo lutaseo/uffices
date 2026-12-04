@@ -2586,3 +2586,16 @@ test('오래된 사진 정리: 6개월 지난 시공완료 계약만, 사진 목
   assert.equal((await admin('photoCleanup', 'preview', {})).status, 403, '기능 끄면 막힘');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
+
+test('[더좋은집] 로그인 아이디 저장(rememberLoginId): 꺼지면 로그인 화면 정보에 없음, 켜면 rememberId 표시', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const off = await client().ok('companies', 'publicInfo', 'thegood');
+  assert.equal(off.rememberId, undefined, '기본은 꺼짐');
+  await sup.ok('companies', 'update', good.id, { features: { rememberLoginId: true } });
+  const on = await client().ok('companies', 'publicInfo', 'thegood');
+  assert.equal(on.rememberId, true, '켜면 아이디 저장 체크 표시');
+  assert.equal(on.features, undefined, '다른 기능 정보는 보내지 않음');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});

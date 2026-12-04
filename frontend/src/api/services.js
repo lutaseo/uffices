@@ -225,7 +225,8 @@ export const companies = {
   async publicInfo(code) {
     const db = await loadDb();
     const c = db.companies.find((x) => x.code && x.code === String(code || '').toLowerCase());
-    return c ? { code: c.code, name: c.name, periodStart: c.periodStart || '', periodEnd: c.periodEnd || '' } : null;
+    // rememberId: [더좋은집] 로그인 아이디 저장 기능(rememberLoginId)이 켜진 업체만 로그인 화면에 '아이디 저장' 체크
+    return c ? { code: c.code, name: c.name, periodStart: c.periodStart || '', periodEnd: c.periodEnd || '', ...(hasFeature(c, 'rememberLoginId') ? { rememberId: true } : {}) } : null;
   },
 
   async list() {
