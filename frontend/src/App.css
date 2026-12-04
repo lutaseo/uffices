@@ -5690,6 +5690,23 @@ button.paper-add { font: inherit; }
 /* [지도] 버튼 (계약 상세 · 기사모바일) */
 .btn-map { display: inline-block; font-size: 13px; font-weight: 600; color: #1a5fd0; background: #eef4ff; border: 1px solid #c9dafb; border-radius: 6px; padding: 2px 8px; text-decoration: none; white-space: nowrap; vertical-align: middle; }
 .btn-map:hover { background: #dfeafd; }
+button.btn-map { font-family: inherit; cursor: pointer; line-height: 1.4; }
+/* [지도] 고르기 창: 휴대폰은 아래에서 올라옴, PC 는 가운데 */
+.map-pick-backdrop { position: fixed; inset: 0; z-index: 100000; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.map-pick { width: 100%; max-width: 360px; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; gap: 8px; color: #111; text-align: left; }
+.map-pick-title { display: flex; flex-direction: column; gap: 2px; padding: 2px 4px 6px; }
+.map-pick-title b { font-size: 16px; }
+.map-pick-q { font-size: 13px; color: #64748b; }
+.map-pick-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 10px; border: 1px solid #e2e8f0; text-decoration: none; font-size: 16px; font-weight: 700; }
+.map-pick-sub { font-size: 13px; font-weight: 500; color: #64748b; }
+.map-kakao { color: #3c1e1e; background: #fff9db; border-color: #fde68a; }
+.map-naver { color: #03923c; background: #ecfdf3; border-color: #a7f3c4; }
+.map-tmap { color: #e5004f; background: #fff0f5; border-color: #f7c3d6; }
+.map-pick-cancel { margin-top: 2px; padding: 12px; border: none; border-radius: 10px; background: #f1f5f9; font-size: 15px; font-weight: 600; color: #334155; cursor: pointer; font-family: inherit; }
+@media screen and (max-width: 768px) {
+  .map-pick-backdrop { align-items: flex-end; padding: 0; }
+  .map-pick { max-width: none; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+}
 .btn-map + .btn-map { margin-left: 4px; }
 .btn-tmap { color: #e5004f; background: #fff0f5; border-color: #f7c3d6; }
 .btn-tmap:hover { background: #ffe3ee; }
