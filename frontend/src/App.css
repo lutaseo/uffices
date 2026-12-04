@@ -5666,6 +5666,9 @@ button.paper-add { font: inherit; }
 /* [지도] 버튼 (계약 상세 · 기사모바일) */
 .btn-map { display: inline-block; font-size: 13px; font-weight: 600; color: #1a5fd0; background: #eef4ff; border: 1px solid #c9dafb; border-radius: 6px; padding: 2px 8px; text-decoration: none; white-space: nowrap; vertical-align: middle; }
 .btn-map:hover { background: #dfeafd; }
+.btn-map + .btn-map { margin-left: 4px; }
+.btn-tmap { color: #e5004f; background: #fff0f5; border-color: #f7c3d6; }
+.btn-tmap:hover { background: #ffe3ee; }
 
 /* 기사모바일 AS: 빨간 알림 · AS관리 탭 · AS 카드 */
 .as-alert { display: flex; align-items: center; gap: 12px; margin: 16px 0 14px; padding: 12px 14px; background: #fff; border: 1px solid #f1d4d4; border-radius: 12px; box-shadow: 0 2px 8px rgba(214, 40, 40, 0.08); cursor: pointer; }
