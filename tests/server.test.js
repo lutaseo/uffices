@@ -2599,3 +2599,16 @@ test('[더좋은집] 로그인 아이디·비밀번호 저장(rememberLoginId): 
   assert.equal(on.features, undefined, '다른 기능 정보는 보내지 않음');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
+
+test('[티맵] 버튼 기능 스위치(tmapLink): 기본 켜짐, 운영자가 업체별로 끌 수 있음', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const { FEATURES, hasFeature } = await import('../frontend/src/constants.js');
+  assert.equal(FEATURES.find((f) => f.key === 'tmapLink')?.on, true, '공용 기능: 기본 켜짐');
+  assert.equal(hasFeature(good, 'tmapLink'), true);
+  await sup.ok('companies', 'update', good.id, { features: { tmapLink: false } });
+  const off = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  assert.equal(hasFeature(off, 'tmapLink'), false, '끄면 꺼짐');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});
