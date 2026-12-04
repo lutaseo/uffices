@@ -6217,3 +6217,101 @@ select.pf-input { cursor: pointer; }
   .paint-doc .doc-sign { flex-direction: column; align-items: center; gap: 8px; }
   .paint-doc .doc-sign-names { text-align: left; align-self: stretch; }
 }
+
+/* 일정관리 휴대폰: 날짜를 누르면 상세일정이 전체 화면으로 열림 (위 제목줄 고정, 화면 어디를 밀어도 내려감)
+   일정은 표 대신 카드 한 장씩 — 옆으로 밀 필요 없이 위아래로만 */
+@media screen and (max-width: 768px) {
+  .detail-right-section.mobile-bottom-sheet {
+    top: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-bottom-sheet > .detail-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-radius: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mobile-bottom-sheet > .day-fair-list,
+  .mobile-bottom-sheet > .day-off-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .mobile-bottom-sheet > .detail-table-wrapper {
+    flex: none;
+    overflow: visible !important;
+    padding: 8px 10px calc(24px + env(safe-area-inset-bottom));
+    background: #f3f5f9;
+  }
+  .mobile-bottom-sheet .btn-close-sheet { font-size: 28px; line-height: 1; padding: 0 4px; }
+
+  .mobile-bottom-sheet .schedule-detail-table { min-width: 0; width: 100%; border: none; }
+  .mobile-bottom-sheet .schedule-detail-table thead { display: none; }
+  .mobile-bottom-sheet .schedule-detail-table,
+  .mobile-bottom-sheet .schedule-detail-table tbody { display: block; }
+  .mobile-bottom-sheet .schedule-detail-table tr.sched-card {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 2px 10px;
+    background: #fff;
+    border: 1px solid #dce1e8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  .mobile-bottom-sheet tr.sched-card > td {
+    display: block;
+    border: none !important;
+    padding: 2px 0 !important;
+    text-align: left !important;
+    font-size: 14px;
+  }
+  /* 첫 줄: 구분 · 시공자 · 시간 (굵게) */
+  .mobile-bottom-sheet tr.sched-card > td.sc-cat { font-weight: 700; color: #1d4ed8; }
+  .mobile-bottom-sheet tr.sched-card > td.sc-who { font-weight: 700; }
+  .mobile-bottom-sheet tr.sched-card > td.sc-time { color: #475569; }
+  /* 나머지: 한 줄씩 [항목 | 값] */
+  .mobile-bottom-sheet tr.sched-card > td.sc-cust,
+  .mobile-bottom-sheet tr.sched-card > td.sc-addr,
+  .mobile-bottom-sheet tr.sched-card > td.sc-mobile,
+  .mobile-bottom-sheet tr.sched-card > td.sc-status,
+  .mobile-bottom-sheet tr.sched-card > td.sc-balance,
+  .mobile-bottom-sheet tr.sched-card > td.sc-actions {
+    grid-column: 1 / -1;
+  }
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-cust,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-addr,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-mobile,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-status,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-balance {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 8px;
+    border-top: 1px dashed #e5e9f2 !important;
+    padding-top: 6px !important;
+    margin-top: 2px;
+  }
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-cust::before,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-addr::before,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-mobile::before,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-status::before,
+  .mobile-bottom-sheet tr.sched-card > td[data-label].sc-balance::before {
+    content: attr(data-label);
+    grid-row: 1 / span 9;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mobile-bottom-sheet tr.sched-card > td.sc-actions { padding-top: 8px !important; }
+  .mobile-bottom-sheet tr.sched-card > td.sc-actions .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .mobile-bottom-sheet tr.sched-card > td.sc-actions .row-actions button { min-height: 34px; padding: 4px 14px; }
+  .mobile-bottom-sheet .schedule-detail-table td.no-data { display: block; background: #fff; border-radius: 10px; padding: 20px !important; text-align: center; }
+}
