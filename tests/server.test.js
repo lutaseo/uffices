@@ -2606,6 +2606,8 @@ test('[티맵] 버튼 기능 스위치(tmapLink): 기본 켜짐, 운영자가 �
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
   const { FEATURES, hasFeature } = await import('../frontend/src/constants.js');
   assert.equal(FEATURES.find((f) => f.key === 'tmapLink')?.on, true, '공용 기능: 기본 켜짐');
+  assert.equal(FEATURES.find((f) => f.key === 'mapChooser')?.on, true, '[지도] 고르기(카카오맵·네이버지도·티맵): 기본 켜짐');
+  assert.equal(hasFeature(good, 'mapChooser'), true);
   assert.equal(hasFeature(good, 'tmapLink'), true);
   await sup.ok('companies', 'update', good.id, { features: { tmapLink: false } });
   const off = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
