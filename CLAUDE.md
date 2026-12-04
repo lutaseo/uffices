@@ -23,7 +23,7 @@
 - `files.js` 회사 자료 백업 `companyFiles`(파일은 Supabase Storage, 목록은 업체 정보 `files`) / `photoCleanup.js` 6개월 지난 사진 정리(압축 파일 내려받기 → 지우기)
 - `pages/PaintContractForm.jsx` [신화탄성] 계약서 모양 한 화면 등록 (서버 `contracts.createPaint`, PC·태블릿만 — 휴대폰은 기존 화면)
 - 신화탄성 기능은 스위치 하나 `paintContract`(계약서 양식·계약서 화면 등록·등록 전 서명·곰팡이방지 비고·[시공일자] 버튼·엑셀 일괄 등록). 그 양식으로 쓴 계약은 `paintDoc` 표시로 기능을 꺼도 양식 고정
-- [더좋은집] 로그인 아이디 저장 스위치 `rememberLoginId`: `companies.publicInfo` 가 `rememberId` 를 알려 주면 `pages/LoginPage.jsx` 에 '아이디 저장' 체크 (아이디만 이 기기 localStorage, 비밀번호 저장 안 함)
+- [더좋은집] 로그인 아이디 저장 스위치 `rememberLoginId`: `companies.publicInfo` 가 `rememberId` 를 알려 주면 `pages/LoginPage.jsx` 에 '아이디·비밀번호 저장' 체크 (아이디는 이 기기 localStorage, 비밀번호는 브라우저 비밀번호 보관함 PasswordCredential — 앱 저장소에 비밀번호 넣지 않음)
 - `utils/paintImport.js` 신화탄성 계약서 엑셀 한 줄 → 등록 자료 (서버 `imports.paintContracts`)
 - `audit.js` 수정로그 문구·되돌리기 자료 / `numbering.js` 계약번호(계약일 순) / `seed.js` 데모 자료·`migrate()` / `sessionSlots.js` 탭별 로그인 칸
 - `constants.js`(src 바로 아래) 브랜드·시공 구분·`FEATURES` 기능 스위치

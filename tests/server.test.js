@@ -2587,7 +2587,7 @@ test('오래된 사진 정리: 6개월 지난 시공완료 계약만, 사진 목
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
-test('[더좋은집] 로그인 아이디 저장(rememberLoginId): 꺼지면 로그인 화면 정보에 없음, 켜면 rememberId 표시', async () => {
+test('[더좋은집] 로그인 아이디·비밀번호 저장(rememberLoginId): 꺼지면 로그인 화면 정보에 없음, 켜면 rememberId 표시', async () => {
   const sup = client();
   await sup.ok('auth', 'login', 'super', 'super-test-1234');
   const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
