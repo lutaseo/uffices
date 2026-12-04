@@ -15,6 +15,7 @@ import { formatAddress, won } from '../utils/format.js';
 import { downloadExcel } from '../utils/excel.js';
 import KakaoModal from './KakaoModal.jsx';
 import WorkRecord from './WorkRecord.jsx';
+import MapLink from './MapLink.jsx';
 import ContractViewModal from './ContractViewModal.jsx';
 import OffModal from './OffModal.jsx';
 import FairModal from './FairModal.jsx';
@@ -459,26 +460,28 @@ export default function ScheduleManagement() {
                     </tr>
                   ) : (
                     details.map((row) => (
-                      <tr key={`${row.contract.id}-${row.stepIndex}`}>
-                        <td>{row.contract.category}</td>
-                        <td>{row.assigneeName || <span className="text-red">미배정</span>}</td>
-                        <td>{timeLabel(row) || '-'}</td>
-                        <td>
+                      <tr key={`${row.contract.id}-${row.stepIndex}`} className="sched-card">
+                        <td className="sc-cat" data-label="구분">{row.contract.category}</td>
+                        <td className="sc-who" data-label="시공자">{row.assigneeName || <span className="text-red">미배정</span>}</td>
+                        <td className="sc-time" data-label="시간">{timeLabel(row) || '-'}</td>
+                        <td className="sc-cust" data-label="계약자">
                           {row.contract.customerName}
                           <div className="sub-text">{row.contract.customerPhone}</div>
                         </td>
-                        <td className="text-left">
-                          {formatAddress(row.contract)}
+                        <td className="text-left sc-addr" data-label="현장">
+                          <div>
+                            {formatAddress(row.contract)} <MapLink name={row.contract.aptName} />
+                          </div>
                           {row.memo && <div className="sub-text">메모: {row.memo}</div>}
                         </td>
-                        <td>
+                        <td className="sc-mobile" data-label="모바일웹">
                           {row.mobileStatus || <span className="sub-text">입력 전</span>}
                           {row.mobileMemo && <div className="sub-text">“{row.mobileMemo}”</div>}
                           <WorkRecord record={row.workRecord} onMore={() => navigateForward(`/contracts/${row.contract.id}?tab=${encodeURIComponent('시공관리')}&focus=progress`)} />
                         </td>
-                        <td>{row.contract.status}</td>
-                        {showAmount && <td className="text-right">{row.contract.amountHidden ? '-' : won(calcAmounts(row.contract).balance)}</td>}
-                        <td>
+                        <td className="sc-status" data-label="상태">{row.contract.status}</td>
+                        {showAmount && <td className="text-right sc-balance" data-label="잔액">{row.contract.amountHidden ? '-' : won(calcAmounts(row.contract).balance)}</td>}
+                        <td className="sc-actions">
                           <div className="row-actions">
                             {currentHasFeature('alimtalk') && (
                               <button type="button" className="btn-talk-yellow" title="담당기사 알림톡" onClick={() => setNotifyItem(row)}>
