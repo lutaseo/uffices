@@ -851,6 +851,9 @@ optgroup {
     right: 0 !important;
     width: 100% !important;
     max-height: 65vh !important;
+    max-height: 75dvh !important; /* 휴대폰 주소창 높이를 뺀 실제 화면 기준 */
+    display: flex !important;
+    flex-direction: column !important;
     background-color: #ffffff !important;
     box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.3) !important;
     border-radius: 16px 16px 0 0 !important;
@@ -878,12 +881,33 @@ optgroup {
     margin-left: 10px;
   }
 
+  /* 일정 상세 창: 제목줄·박람회·휴무 줄은 위에 두고, 남은 높이 안에서 일정 표만 끝까지 내려가게 */
+  .mobile-bottom-sheet > .detail-panel-header,
+  .mobile-bottom-sheet > .day-fair-list,
+  .mobile-bottom-sheet > .day-off-list {
+    flex: none;
+  }
+
+  .mobile-bottom-sheet > .day-fair-list,
+  .mobile-bottom-sheet > .day-off-list {
+    max-height: 22dvh;
+    overflow-y: auto;
+  }
+
   .detail-table-wrapper {
     max-height: calc(65vh - 55px) !important;
     overflow-y: auto;
     overflow-x: auto;
     padding-bottom: 20px;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-bottom-sheet > .detail-table-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overscroll-behavior: contain;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
   .schedule-detail-table {
