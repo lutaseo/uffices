@@ -5701,6 +5701,9 @@ button.btn-map { font-family: inherit; cursor: pointer; line-height: 1.4; }
 .map-pick-sub { font-size: 13px; font-weight: 500; color: #64748b; }
 .map-kakao { color: #3c1e1e; background: #fff9db; border-color: #fde68a; }
 .map-naver { color: #03923c; background: #ecfdf3; border-color: #a7f3c4; }
+.map-navi { color: #fff; background: #03c75a; border-color: #03c75a; }
+.map-navi .map-pick-sub { color: #e9fff1; }
+.map-pick-item.disabled { opacity: 0.55; }
 .map-tmap { color: #e5004f; background: #fff0f5; border-color: #f7c3d6; }
 .map-pick-cancel { margin-top: 2px; padding: 12px; border: none; border-radius: 10px; background: #f1f5f9; font-size: 15px; font-weight: 600; color: #334155; cursor: pointer; font-family: inherit; }
 @media screen and (max-width: 768px) {

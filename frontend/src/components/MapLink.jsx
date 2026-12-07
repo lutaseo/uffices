@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { currentHasFeature } from '../constants.js';
+import { maps } from '../api/index.js';
 
 // [지도] 버튼: 현장 이름(아파트·주소)으로 지도·내비를 엶 (비용·키 없음)
 //   기능 mapChooser 켜짐: [지도]를 누르면 카카오맵 / 네이버지도 / 티맵(휴대폰) 중 골라서 열기
@@ -39,8 +40,15 @@ function openIOSApp(url, fallback) {
   window.location.href = url;
 }
 const TMAP_APPSTORE = 'https://apps.apple.com/kr/app/id431589174';
+const NMAP_APPSTORE = 'https://apps.apple.com/kr/app/id311867728';
+// 네이버지도 앱 자동차 길안내 바로 시작 (좌표 필요 — 서버 maps.naviTarget 이 네이버 검색 API 로 찾아 줌)
+const naverNaviParams = (t) => `dlat=${t.lat}&dlng=${t.lng}&dname=${enc(t.name)}&appname=${enc(APP_NAME())}`;
+const naverNaviHref = (t) =>
+  isAndroid()
+    ? `intent://navigation?${naverNaviParams(t)}#Intent;scheme=nmap;package=com.nhn.android.nmap;end`
+    : `nmap://navigation?${naverNaviParams(t)}`;
 
-function choices(q) {
+function choices(q, navi) {
   const list = [{ key: 'kakao', label: '카카오맵', sub: '위치 · 길찾기', href: kakaoHref(q), blank: true }];
   list.push({
     key: 'naver',
@@ -50,6 +58,14 @@ function choices(q) {
     blank: !isPhone(),
     onIOS: isIOS() ? () => openIOSApp(naverHref(q), naverWeb(q)) : null,
   });
+  // 네이버 길안내: 휴대폰 + 기능 켜짐 + 서버에 네이버 키가 있을 때 (위치 찾는 중이면 잠깐 흐리게)
+  if (navi && navi.configured) {
+    if (navi.found) {
+      list.push({ key: 'navi', label: '네이버 길안내', sub: '바로 안내 시작', href: naverNaviHref(navi), onIOS: isIOS() ? () => openIOSApp(naverNaviHref(navi), NMAP_APPSTORE) : null });
+    } else if (navi.loading) {
+      list.push({ key: 'navi', label: '네이버 길안내', sub: '위치 찾는 중…', disabled: true });
+    }
+  }
   if (isPhone() && currentHasFeature('tmapLink')) {
     list.push({ key: 'tmap', label: '티맵', sub: '바로 길안내', href: tmapHref(q), onIOS: isIOS() ? () => openIOSApp(tmapHref(q), TMAP_APPSTORE) : null });
   }
@@ -58,7 +74,22 @@ function choices(q) {
 
 export default function MapLink({ name }) {
   const [open, setOpen] = useState(false);
+  const [navi, setNavi] = useState(null); // { configured, found, lat, lng, name } | { loading }
   const q = String(name || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); // 끝의 (동네, 건물명) 덧붙임은 빼고 검색
+  const naviOn = isPhone() && currentHasFeature('naverNavi');
+  // 고르기 창을 열 때 위치를 미리 찾아 둠 → 누르는 순간 바로 앱이 열리게
+  useEffect(() => {
+    if (!open || !naviOn || !q || (navi && !navi.loading)) return;
+    let alive = true;
+    setNavi({ configured: true, loading: true });
+    maps
+      .naviTarget(q)
+      .then((r) => alive && setNavi(r))
+      .catch(() => alive && setNavi({ configured: false }));
+    return () => {
+      alive = false;
+    };
+  }, [open, naviOn, q]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!q) return null;
   const kakao = currentHasFeature('addressMap');
   if (!kakao) return null;
@@ -91,7 +122,13 @@ export default function MapLink({ name }) {
               <b>어디로 열까요?</b>
               <span className="map-pick-q">{q}</span>
             </div>
-            {choices(q).map((c) => (
+            {choices(q, naviOn ? navi : null).map((c) =>
+              c.disabled ? (
+                <span key={c.key} className={`map-pick-item map-${c.key} disabled`}>
+                  <span className="map-pick-name">{c.label}</span>
+                  <span className="map-pick-sub">{c.sub}</span>
+                </span>
+              ) : (
               <a
                 key={c.key}
                 className={`map-pick-item map-${c.key}`}
@@ -108,7 +145,8 @@ export default function MapLink({ name }) {
                 <span className="map-pick-name">{c.label}</span>
                 <span className="map-pick-sub">{c.sub}</span>
               </a>
-            ))}
+              ),
+            )}
             <button type="button" className="map-pick-cancel" onClick={() => setOpen(false)}>
               닫기
             </button>

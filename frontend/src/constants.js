@@ -61,6 +61,7 @@ export const FEATURES = [
   { key: 'installOthers', label: '내 정보에서 상담실장·기사모바일 앱도 설치 (설치 화면 열기·주소 복사)', on: true },
   { key: 'addressMap', label: '현장 주소 검색(우편번호) · 지도 보기 버튼', on: true },
   { key: 'mapChooser', label: '[지도] 누르면 카카오맵 · 네이버지도 · 티맵 중 골라서 열기 (끄면 예전처럼 카카오맵 + [티맵] 버튼)', on: true },
+  { key: 'naverNavi', label: '[지도] 고르기에 \'네이버 길안내\' (휴대폰에서 네이버지도 앱 자동차 길안내 바로 시작 — Vercel 환경변수 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 필요)', on: true },
   { key: 'tmapLink', label: '티맵 길안내 (휴대폰에서 [지도] 고르기에 티맵 — 고르기를 끄면 [지도] 옆 [티맵] 버튼, 앱이 없으면 앱 설치 화면으로)', on: true },
   { key: 'asEngineer', label: 'AS 담당 기사 지정 · 기사모바일 AS관리(알림 · 방문일 등록)', on: true },
   { key: 'asReport', label: '기사모바일 AS 보고 (상태 · 메모, 시공완료면 AS 완료)', on: true },

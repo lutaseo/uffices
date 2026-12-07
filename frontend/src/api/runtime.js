@@ -31,6 +31,8 @@ export const requestCompany = () => (adapter.requestCompany ? adapter.requestCom
 // 알림톡 발송(비즈고) — 서버에서만. 브라우저 데모 모드는 '연결 안 됨'
 export const alimtalkGateway = () => adapter.alimtalk || null;
 // 회사 자료 파일 저장소(Supabase Storage) — 서버에서만. 브라우저 데모 모드는 null
+// 네이버 지도 좌표 찾기 (서버만, 키는 환경변수) — 데모 모드는 없음
+export const mapsGateway = () => adapter.maps || null;
 export const fileStore = () => adapter.files || null;
 // 업체별 저장 용량(사진·회사 자료) 세기 — 서버에서만 (브라우저 데모 모드는 자료에서 직접 셈)
 export const storageUsageReader = () => adapter.storageUsage || null;
