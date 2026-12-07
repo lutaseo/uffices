@@ -14,6 +14,7 @@ import * as services from '../frontend/src/api/services.js';
 import { setRuntimeAdapter } from '../frontend/src/api/runtime.js';
 import { ApiError } from '../frontend/src/api/core.js';
 import { bizgoConfigured, listSenders, sendAlimtalk, inquiryReport } from './bizgo.js';
+import { naverGeocode, naverMapConfigured } from './naverMap.js';
 import { getPool, loadSnapshot, persistChanges, saveAuditLog, storageUsage, resolveCompanyId, contractByEsignToken, companyIdForCustomer, fingerprint, touchedSlim } from './pg.js';
 import { AUDIT_KEEP_DAYS, buildAuditEntry, skipAudit, undoSnapshot } from '../frontend/src/api/audit.js';
 import { hashPassword, verifyPassword } from './password.js';
@@ -57,6 +58,8 @@ setRuntimeAdapter({
   },
   // 비즈고 알림톡 (API Key 는 서버 환경변수에만)
   alimtalk: { configured: bizgoConfigured, listSenders, sendAlimtalk, inquiryReport },
+  // 네이버 검색 API 좌표 찾기 (키는 서버 환경변수 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 에만)
+  maps: { configured: naverMapConfigured, geocode: naverGeocode },
   storageUsage, // 운영자 화면: 업체별 저장 용량
   // 회사 자료 파일 저장소 (사진 저장소와 같은 Supabase Storage) — 시험(FILE_STORE_FAKE=1)은 가짜 주소
   files:
@@ -92,12 +95,14 @@ const SERVICES = {
   customerApp: services.customerApp,
   companyFiles: services.companyFiles,
   photoCleanup: services.photoCleanup,
+  maps: services.maps,
 };
 const BLOCKED = new Set(['auth.resetDemoData']);
 
 // 읽기 전용 호출 (DB 잠금 불필요)
 const READ_ONLY = new Set([
   'auth.me',
+  'maps.naviTarget', // 네이버 응답을 기다리는 동안 저장 잠금을 잡지 않게
   'companies.list',
   'users.list',
   'users.staffOptions',
@@ -162,6 +167,7 @@ const LIGHT_TABLES = {
   'auth.logout': [],
   'auth.changePassword': [],
   'companies.publicInfo': [],
+  'maps.naviTarget': [],
   'users.staffOptions': [],
   'engineers.list': [],
   'teams.list': ['teams'],

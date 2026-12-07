@@ -2614,3 +2614,28 @@ test('[티맵] 버튼 기능 스위치(tmapLink): 기본 켜짐, 운영자가 �
   assert.equal(hasFeature(off, 'tmapLink'), false, '끄면 꺼짐');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
+
+test('[지도] 네이버 길안내(naverNavi): 키 없으면 configured:false, 키 있으면 좌표, 기능 끄면 막힘, 로그인 필요', async () => {
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  assert.notEqual((await client()('maps', 'naviTarget', '힐스테이트')).status, 200, '로그인 안 하면 못 씀');
+  const savedId = process.env.NAVER_CLIENT_ID;
+  delete process.env.NAVER_CLIENT_ID;
+  delete process.env.NAVER_MAP_FAKE;
+  const none = await admin.ok('maps', 'naviTarget', '힐스테이트 메디알레');
+  assert.equal(none.configured, false, '키가 없으면 고르기 창에 네이버 길안내를 안 보여줌');
+  process.env.NAVER_MAP_FAKE = '1';
+  const hit = await admin.ok('maps', 'naviTarget', '힐스테이트 메디알레 (역삼동)');
+  assert.equal(hit.found, true);
+  assert.ok(hit.lat > 33 && hit.lng > 124, '좌표');
+  assert.equal(hit.name, '힐스테이트 메디알레', '끝 괄호는 빼고 찾음');
+  const eng = client();
+  await eng.ok('auth', 'login', 'gong', 'gong1234', '', 'engineer');
+  assert.equal((await eng.ok('maps', 'naviTarget', '힐스테이트')).found, true, '기사도 사용');
+  await sup.ok('companies', 'update', good.id, { features: { naverNavi: false } });
+  assert.equal((await admin('maps', 'naviTarget', '힐스테이트')).status, 403, '기능 끄면 막힘');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+  delete process.env.NAVER_MAP_FAKE;
+  if (savedId !== undefined) process.env.NAVER_CLIENT_ID = savedId;
+});

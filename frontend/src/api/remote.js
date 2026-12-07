@@ -90,6 +90,7 @@ export const SERVICE_NAMES = [
   'callLogs',
   'purchases',
   'stocks',
+  'maps',
 ];
 
 export const remoteServices = Object.fromEntries(SERVICE_NAMES.map((name) => [name, proxy(name)]));
