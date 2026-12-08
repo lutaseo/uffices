@@ -34,6 +34,7 @@ import { DEFAULT_SCHEDULE_SETTINGS, MOBILE_STATUS, OFF_LABEL, hasFeature } from 
 import { inRange, isDateKey, today } from '../utils/date.js';
 import { calcAmounts, materialText, scopeOf, timeLabel } from '../utils/contract.js';
 import { formatAddress } from '../utils/format.js';
+import { byDateRegionTime, regionOfContract } from './region.js';
 
 export const settingsOf = (company) => ({ ...DEFAULT_SCHEDULE_SETTINGS, ...(company?.scheduleSettings || {}) });
 
@@ -232,6 +233,7 @@ export const schedules = {
     const { db, user } = await authorize('schedule.view');
     const engineer = engineerId && engineerId !== 'none' ? db.engineers.find((e) => e.id === Number(engineerId)) : null;
     const out = [];
+    const regionOn = hasFeature(companyOf(db, user), 'regionSort'); // [신화탄성] 날짜 → 지역 → 시간 순
     readableContracts(db, user) // 일정관리는 회사 전체 일정 (다른 사람 계약은 금액 가림·보기만)
       .filter((c) => !c.deletedAt)
       .filter((c) => (!category || c.category === category) && (!status || c.status === status))
@@ -245,9 +247,10 @@ export const schedules = {
             if (!mine) return;
           }
           const view = contractView(c, user, db);
-          out.push({ ...view.schedules[stepIndex], stepIndex, contract: view });
+          out.push({ ...view.schedules[stepIndex], stepIndex, contract: view, ...(regionOn ? { region: regionOfContract(db, c) } : {}) });
         });
       });
+    if (regionOn) return out.sort(byDateRegionTime);
     return out.sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
   },
 };
@@ -462,9 +465,11 @@ export const engineerApp = {
   async mySchedules({ from, to } = {}) {
     const { db, user } = await authorizeEngineer();
     const out = [];
+    const regionOn = hasFeature(companyOf(db, user), 'regionSort'); // [신화탄성] 날짜 → 지역 → 시간 순
     activeContracts(db, user.companyId).forEach((c) =>
       c.schedules.forEach((s, i) => {
-        if (s.date && inRange(s.date, from, to) && isMine(user, s)) out.push(mySchedule(db, user, c, s, i));
+        if (s.date && inRange(s.date, from, to) && isMine(user, s))
+          out.push({ ...mySchedule(db, user, c, s, i), ...(regionOn ? { region: regionOfContract(db, c) } : {}) });
       }),
     );
     // 방문일을 등록한 내 AS 도 일정에 (카드에 'AS' 표시)
@@ -492,10 +497,12 @@ export const engineerApp = {
             mobileMemo: l.mobileMemo || '',
             reportedAt: l.reportedAt || '',
             doneAt: l.doneAt || '',
+            ...(regionOn ? { region: regionOfContract(db, c) } : {}),
           });
         }),
       );
     }
+    if (regionOn) return out.sort(byDateRegionTime);
     return out.sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
   },
 

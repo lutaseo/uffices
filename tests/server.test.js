@@ -2639,3 +2639,40 @@ test('[지도] 네이버 길안내(naverNavi): 키 없으면 configured:false, �
   delete process.env.NAVER_MAP_FAKE;
   if (savedId !== undefined) process.env.NAVER_CLIENT_ID = savedId;
 });
+
+test('[신화탄성] 일정 지역 구분(regionSort): 켜진 업체만 날짜 → 지역(서울·인천·경기남부·경기북부) → 시간 순, 기사모바일도', async () => {
+  const { regionOfText } = await import('../frontend/src/api/region.js');
+  assert.equal(regionOfText('경기도 고양시 일산동구'), '경기북부');
+  assert.equal(regionOfText('남양주시 다산동'), '경기북부');
+  assert.equal(regionOfText('경기 광주시 오포읍'), '경기남부');
+  assert.equal(regionOfText('광주광역시 북구'), '광주');
+  assert.equal(regionOfText('동탄역 롯데캐슬'), '경기남부');
+  assert.equal(regionOfText('인천 서구 청라동'), '인천');
+  assert.equal(regionOfText('화양 스타힐스'), '', '주소 없는 아파트 이름');
+  const sup = client();
+  await sup.ok('auth', 'login', 'super', 'super-test-1234');
+  const good = (await sup.ok('companies', 'list')).find((x) => x.code === 'thegood');
+  const eng = client();
+  await eng.ok('auth', 'login', 'gong', 'gong1234', '', 'engineer');
+  const engId = (await eng.ok('auth', 'me')).user.engineerId;
+  const day = '2027-03-03';
+  await admin.ok('apartments', 'save', { sido: '경기도', sigungu: '파주시', name: '지역시험 운정아이파크' });
+  const mk = (customerName, aptName, time) =>
+    admin.ok('contracts', 'create', { ...base, customerName, customerPhone: '010-7000-0000', aptName, schedules: [{ date: day, time, assignType: 'engineer', engineerId: engId }] });
+  await mk('지역북부', '경기도 의정부시 민락동 아파트', '09:00');
+  await mk('지역남부', '경기도 수원시 영통구 아파트', '13:00');
+  await mk('지역서울', '서울 송파구 아파트', '15:00');
+  await mk('지역아파트', '지역시험 운정아이파크', '08:00');
+  const names = (rows) => rows.filter((r) => (r.contract?.customerName || r.customerName || '').startsWith('지역')).map((r) => r.contract?.customerName || r.customerName);
+  const off = await admin.ok('schedules', 'list', { from: day, to: day });
+  assert.deepEqual(names(off), ['지역아파트', '지역북부', '지역남부', '지역서울'], '기능 꺼짐: 시간 순 그대로');
+  assert.equal(off[0].region, undefined);
+  await sup.ok('companies', 'update', good.id, { features: { regionSort: true } });
+  const on = await admin.ok('schedules', 'list', { from: day, to: day });
+  assert.deepEqual(names(on), ['지역서울', '지역남부', '지역아파트', '지역북부'], '서울 → 경기남부 → 경기북부 (같은 지역은 시간 순)');
+  assert.equal(on.find((r) => r.contract.customerName === '지역아파트').region, '경기북부', '아파트관리의 시·도/시·군·구로 판단');
+  const mine = await eng.ok('engineerApp', 'mySchedules', { from: day, to: day });
+  assert.deepEqual(names(mine), ['지역서울', '지역남부', '지역아파트', '지역북부'], '기사모바일도 같은 순서');
+  assert.equal(mine.find((r) => r.customerName === '지역남부').region, '경기남부');
+  await sup.ok('companies', 'update', good.id, { features: {} });
+});

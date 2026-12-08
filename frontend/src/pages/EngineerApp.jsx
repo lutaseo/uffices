@@ -338,8 +338,15 @@ function MySchedules() {
           {rows.length === 0 && !offOf(date) && !fairsOf(date).length && (
             <div className="engineer-card empty">{date === today() ? '오늘' : '이 날'} 배정된 일정이 없습니다.</div>
           )}
-          {rows.map((s) => (
-            <ScheduleCard key={s.isAs ? `as-${s.contractId}-${s.asIndex}` : `${s.contractId}-${s.stepIndex}`} s={s} onReported={load} />
+          {rows.map((s, i) => (
+            <React.Fragment key={s.isAs ? `as-${s.contractId}-${s.asIndex}` : `${s.contractId}-${s.stepIndex}`}>
+              {s.region && s.region !== rows[i - 1]?.region && (
+                <div className="eng-region-head">
+                  📍 {s.region} <span className="sub-text">{rows.filter((r) => r.region === s.region).length}건</span>
+                </div>
+              )}
+              <ScheduleCard s={s} onReported={load} />
+            </React.Fragment>
           ))}
         </section>
       ))}
