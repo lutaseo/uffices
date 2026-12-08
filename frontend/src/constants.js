@@ -74,6 +74,7 @@ export const FEATURES = [
   { key: 'parallelSave', label: '업체별 따로 저장 (다른 업체 저장을 기다리지 않음 — 끄면 예전처럼 모든 업체가 한 줄)', on: true },
   { key: 'rememberLoginId', label: '[더좋은집] 로그인 아이디·비밀번호 저장 (로그인 화면에 \'아이디·비밀번호 저장\' 체크 — 이 기기에서 다음 로그인 때 미리 채워짐, 비밀번호는 브라우저 비밀번호 보관함에)', on: false },
   { key: 'paintContract', label: '[신화탄성] 신화탄성 계약 기능 (탄성·페인트 계약서 양식 · 계약서 화면으로 등록 · 등록 전 고객 서명 · 품질보증·곰팡이방지 비고 · 계약 상세 [시공일자] 버튼 · 계약서 엑셀 일괄 등록)', on: false },
+  { key: 'regionSort', label: '[신화탄성] 일정 지역 구분 (일정관리·기사모바일에서 같은 날짜 안을 서울 · 인천 · 경기남부 · 경기북부 … 지역 순으로 정렬하고 지역 표시 — 현장 주소·아파트관리의 시·도로 판단)', on: false },
   { key: 'photoStorage', label: '사진 전용 저장소 (새 사진을 DB 대신 사진 저장소에)', on: true },
   { key: 'callLog', label: '상담내역 메뉴 (전화번호별 통화 메모 · 번호 검색)', on: true },
   { key: 'scheduleLock', label: '시공일자·기사배정은 권한 있는 사람만 (권한 없으면 계약 등록에서 시공 칸 숨김)', on: true },

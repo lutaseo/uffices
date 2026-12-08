@@ -459,8 +459,16 @@ export default function ScheduleManagement() {
                       </td>
                     </tr>
                   ) : (
-                    details.map((row) => (
-                      <tr key={`${row.contract.id}-${row.stepIndex}`} className="sched-card">
+                    details.map((row, i) => (
+                      <React.Fragment key={`${row.contract.id}-${row.stepIndex}`}>
+                      {row.region && row.region !== details[i - 1]?.region && (
+                        <tr className="sched-region-row">
+                          <td colSpan={showAmount ? 9 : 8}>
+                            📍 {row.region} <span className="sub-text">{details.filter((d) => d.region === row.region).length}건</span>
+                          </td>
+                        </tr>
+                      )}
+                      <tr className="sched-card">
                         <td className="sc-cat" data-label="구분">{row.contract.category}</td>
                         <td className="sc-who" data-label="시공자">{row.assigneeName || <span className="text-red">미배정</span>}</td>
                         <td className="sc-time" data-label="시간">{timeLabel(row) || '-'}</td>
@@ -506,6 +514,7 @@ export default function ScheduleManagement() {
                           </div>
                         </td>
                       </tr>
+                      </React.Fragment>
                     ))
                   )}
                 </tbody>

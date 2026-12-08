@@ -6335,3 +6335,34 @@ select.pf-input { cursor: pointer; }
   .mobile-bottom-sheet tr.sched-card > td.sc-actions .row-actions button { min-height: 34px; padding: 4px 14px; }
   .mobile-bottom-sheet .schedule-detail-table td.no-data { display: block; background: #fff; border-radius: 10px; padding: 20px !important; text-align: center; }
 }
+
+/* [신화탄성] 일정 지역 구분 (기능 regionSort): 같은 날짜 안 지역 머리줄 */
+.schedule-detail-table tr.sched-region-row > td {
+  background: #eef4ff;
+  color: #1e3a8a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 12px;
+  border-top: 2px solid #93b4f5;
+}
+.schedule-detail-table tr.sched-region-row .sub-text { font-weight: 400; margin-left: 6px; }
+.eng-region-head {
+  margin: 12px 2px 6px;
+  padding: 6px 10px;
+  background: #eef4ff;
+  border-left: 4px solid #3b6fe0;
+  border-radius: 6px;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+.eng-region-head .sub-text { font-weight: 400; margin-left: 6px; }
+@media (max-width: 768px) {
+  .mobile-bottom-sheet .schedule-detail-table tr.sched-region-row { display: block; margin: 6px 0 8px; }
+  .mobile-bottom-sheet .schedule-detail-table tr.sched-region-row > td {
+    display: block;
+    border: none;
+    border-left: 4px solid #3b6fe0;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+}
