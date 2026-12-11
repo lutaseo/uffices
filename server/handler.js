@@ -429,6 +429,9 @@ async function handleRpcOnce(req, attempt) {
       } else {
         await client.query('SELECT pg_advisory_xact_lock($1, 0)', [LOCK_NS_ALL]);
       }
+      // 번호 충돌로 다시 하는 경우: 번호표를 먼저 잡고 읽음 → 저장할 때까지 다른 업체가 번호를 못 늘려 이번엔 반드시 성공
+      //   (잠금 순서: 업체 잠금 → 번호표, 저장 때와 같은 순서라 서로 막히지 않음)
+      if (attempt > 0) await client.query(`SELECT 1 FROM meta WHERE key = 'seq' FOR UPDATE`);
     }
     // 계약 목록 '바뀌었나' 확인: 먼저 계약 요약만 읽어 보고, 바뀌었을 때만 계약 전체를 다시 읽음 (트래픽 절약)
     const quickCheck = name === 'contracts.listCached' && args[1] && scope.companyId;

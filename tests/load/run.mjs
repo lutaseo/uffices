@@ -5,12 +5,14 @@
 //   선택: USERS=150 CONTRACTS=3000 SECONDS=180 THINK=20-60 (한 사람이 다음 작업까지 쉬는 초)
 //   여러 업체: COMPANIES=3 → 업체마다 계약 CONTRACTS건 · 실장 USERS명 (업체끼리 저장이 서로 기다리는지 확인)
 //   PARALLEL=0 → 업체별 따로 저장(parallelSave)을 끄고 예전처럼 모든 업체 한 줄로 (비교용)
+//   LOAD_LOG=/tmp/x.log → 서버 오류 기록을 파일로 (500 원인 찾기)
 //   물결 시험: WAVES=10,20,10 → 10명이 동시에 '계약 저장 + 사진 1장'을, 10초 간격으로 20번 (평소·몰림 시험 대신)
 //
 // ⚠ 시험 DB 의 표를 모두 지우고 시작합니다. 실서비스(Supabase) 주소는 거부합니다.
 // 결과는 이 컴퓨터 기준 (DB 가 같은 컴퓨터라 실제보다 빠름) — 숫자가 늘어나는 경향을 보는 용도
 // ============================================================
 import { fork } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import pg from 'pg';
 
 const url = process.env.LOAD_DATABASE_URL;
@@ -103,6 +105,8 @@ const servers = await Promise.all(PORTS.map((p) => new Promise((ok) => {
   // DB 연결: 서버마다 20개 (Supabase 연결 관리자처럼 한꺼번에 많이 오면 줄 서서 기다림)
   const s = fork(new URL('./server.mjs', import.meta.url), [String(p)], { env: { ...process.env, DATABASE_POOL_MAX: '20' }, silent: true });
   s.on('message', (m) => m === 'ready' && ok(s));
+  // LOAD_LOG=파일 → 서버 오류 기록(console.error)을 그 파일에 모음 (실패 원인 찾기용)
+  if (process.env.LOAD_LOG) s.stderr.on('data', (d) => appendFileSync(process.env.LOAD_LOG, `[${p}] ${d}`));
 })));
 
 // ---------- 3. 가상 사용자 ----------
