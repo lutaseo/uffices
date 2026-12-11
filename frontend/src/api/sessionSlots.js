@@ -61,12 +61,15 @@ export function mergeSession(full, app, data, co = '') {
   if (validCo(co)) {
     // 이 업체 칸만 바꾸고, 다른 업체 칸과 맨 위(예전 쿠키·운영자 로그인)는 그대로
     const cos = { ...(full?.cos || {}) };
-    const top = clean(withoutCos(full));
+    let top = clean(withoutCos(full));
+    // 로그아웃: 업체 칸이 없던 예전 쿠키는 이 화면이 맨 위 로그인을 보고 있었으므로 그 칸도 지움
+    if (!data && !full?.cos) top = mergeSlot(top, app, null);
     const next = mergeSlot(cos[co] || null, app, data);
     if (next) cos[co] = next;
     else delete cos[co];
     const out = { ...(top || {}) };
-    if (Object.keys(cos).length) out.cos = cos;
+    // 업체 칸이 비어도 남겨 둠 → 업체 화면이 맨 위(운영자·예전) 로그인으로 되돌아가 '로그아웃이 안 되는' 일 없게
+    if (Object.keys(cos).length || (!data && top)) out.cos = cos;
     return Object.keys(out).length ? out : null;
   }
   const merged = mergeSlot(withoutCos(full), app, data);
