@@ -2676,3 +2676,25 @@ test('[신화탄성] 일정 지역 구분(regionSort): 켜진 업체만 날짜 �
   assert.equal(mine.find((r) => r.customerName === '지역남부').region, '경기남부');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
+
+test('로그아웃: 예전 쿠키·운영자 로그인이 같이 있어도 업체 화면에서 로그아웃하면 정말 로그아웃 (다시 로그인되지 않음)', async () => {
+  const req = (cookie, co, service, method, ...args) =>
+    handleRpc({ body: { service, method, args }, headers: { cookie, host: 'test.local', ...(co ? { 'x-vb-co': co } : {}) } });
+  const cookieOf = (out, prev) => (out.headers['Set-Cookie'] ? out.headers['Set-Cookie'].split(';')[0] : prev);
+  // 1) 업체 주소 없는 탭에서 로그인(맨 위 칸) → 업체 탭에서 로그아웃
+  let ck = cookieOf(await req('', '', 'auth', 'login', 'admin', 'admin1234', 'thegood'), '');
+  assert.equal((await req(ck, 'thegood', 'auth', 'me')).status, 200, '업체 탭에서도 로그인 보임');
+  ck = cookieOf(await req(ck, 'thegood', 'auth', 'logout'), ck);
+  assert.equal((await req(ck, 'thegood', 'auth', 'me')).status, 401, '로그아웃 뒤 업체 탭');
+  assert.equal((await req(ck, '', 'auth', 'me')).status, 401, '로그아웃 뒤 주소 없는 탭');
+  // 2) 운영자(맨 위) + 업체 탭 로그인 → 업체 탭 로그아웃: 운영자로 바뀌지 않음, 운영자 로그인은 그대로
+  ck = cookieOf(await req('', '', 'auth', 'login', 'super', 'super-test-1234'), '');
+  ck = cookieOf(await req(ck, 'thegood', 'auth', 'login', 'admin', 'admin1234', 'thegood'), ck);
+  assert.equal((await req(ck, 'thegood', 'auth', 'me')).body.match(/"loginId":"(\w+)"/)?.[1], 'admin', '업체 탭 로그인');
+  ck = cookieOf(await req(ck, 'thegood', 'auth', 'logout'), ck);
+  assert.equal((await req(ck, 'thegood', 'auth', 'me')).status, 401, '업체 탭은 로그아웃');
+  assert.equal((await req(ck, '', 'auth', 'me')).body.match(/"loginId":"(\w+)"/)?.[1], 'super', '운영자 화면 로그인은 유지');
+  // 다시 로그인하면 정상
+  ck = cookieOf(await req(ck, 'thegood', 'auth', 'login', 'admin', 'admin1234', 'thegood'), ck);
+  assert.equal((await req(ck, 'thegood', 'auth', 'me')).body.match(/"loginId":"(\w+)"/)?.[1], 'admin', '다시 로그인');
+});

@@ -316,7 +316,7 @@ function keepOtherLogin(ctx, service) {
     }
     if (!Object.keys(cos[ctx.co]).filter((k) => k !== 'exp').length) delete cos[ctx.co];
     const { cos: _old, ...top } = full; // eslint-disable-line no-unused-vars
-    keep = Object.keys(cos).length ? { ...top, cos } : top;
+    keep = Object.keys(cos).length || Object.keys(top).some((k) => k !== 'exp') ? { ...top, cos } : top; // 빈 업체 칸도 남겨 맨 위 로그인으로 되돌아가지 않게
   } else if (service === 'customerApp') {
     const { customer, ...rest } = full; // eslint-disable-line no-unused-vars
     keep = rest;
