@@ -2698,3 +2698,21 @@ test('로그아웃: 예전 쿠키·운영자 로그인이 같이 있어도 업�
   ck = cookieOf(await req(ck, 'thegood', 'auth', 'login', 'admin', 'admin1234', 'thegood'), ck);
   assert.equal((await req(ck, 'thegood', 'auth', 'me')).body.match(/"loginId":"(\w+)"/)?.[1], 'admin', '다시 로그인');
 });
+
+test('두 업체가 같은 순간에 계약 등록 (업체별 따로 저장): 번호표 충돌이 나도 모두 저장, 업체 안 계약번호·전체 번호(id) 겹침 없음', async () => {
+  const oth = client({ 'x-vb-co': 'other-co' });
+  await oth.ok('auth', 'login', 'otheradmin', 'other1234', 'other-co');
+  const runs = [];
+  for (let i = 0; i < 25; i++) {
+    runs.push(admin('contracts', 'create', { ...base, customerName: `두업체A${i}` }));
+    runs.push(oth('contracts', 'create', { ...base, brand: '다른업체', customerName: `두업체B${i}` }));
+  }
+  const results = await Promise.all(runs);
+  assert.deepEqual(results.filter((r) => r.status !== 200).map((r) => r.error?.message), [], '모두 저장');
+  const ids = results.map((r) => r.result.id);
+  assert.equal(new Set(ids).size, ids.length, '전체 번호(id) 겹침 없음');
+  const noA = results.filter((_, i) => i % 2 === 0).map((r) => r.result.no);
+  const noB = results.filter((_, i) => i % 2 === 1).map((r) => r.result.no);
+  assert.equal(new Set(noA).size, 25, '업체 A 계약번호 겹침 없음');
+  assert.equal(new Set(noB).size, 25, '업체 B 계약번호 겹침 없음');
+});

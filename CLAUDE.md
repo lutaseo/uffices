@@ -43,12 +43,13 @@
 - `pages/settings/` 설정 화면들(가져오기·사진 정리·회사 자료 백업·알림톡·계약조건·수정로그·기사/팀/상품/아파트) / `components/ScheduleManagement.jsx` 일정 달력
 - `components/InstallCard.jsx` + `utils/install.js` 앱 설치 / `auth/AuthContext.jsx` 로그인 상태
 
-시험 `tests/server.test.js`(서버 시험, `VB_VERIFY_FAST=1` 로 빠른 불러오기 비교) · `tests/load/run.mjs`(부하 시험)
+시험 `tests/server.test.js`(서버 시험, `VB_VERIFY_FAST=1` 로 빠른 불러오기 비교) · `tests/load/run.mjs`(부하 시험, `LOAD_LOG=파일` 로 서버 오류 기록) · `tests/load/mixed.mjs`(안정성 시험: 두 업체 직원·기사가 섞어 쓰며 업체 자료 섞임·오류 확인)
 
 ## 확인 명령
 ```bash
 npm run build                       # 화면 빌드
 TEST_DATABASE_URL=... npm test      # 서버 시험 (시험 전용 DB, 실서비스 DB 거부)
 LOAD_DATABASE_URL=... npm run loadtest  # 부하 시험: 150명 동시 사용·동시 저장 (빈 시험 DB, 실서비스 DB 거부)
+LOAD_DATABASE_URL=... npm run stabilitytest  # 안정성 시험: 더좋은집 + 신화탄성 기능 업체 동시 사용, 오류·업체 자료 섞임 0건 확인
 ```
 CI(`.github/workflows/ci.yml`)가 PR 마다 빌드와 서버 시험을 실행합니다.
