@@ -149,7 +149,7 @@ function assertSchedulesAssignable(db, user, schedules, prev = [], contractId) {
   });
 }
 
-function normalizeContractInput(db, user, data, existing) {
+function normalizeContractInput(db, user, data, existing, opts = {}) {
   const company = db.companies.find((c) => c.id === user.companyId);
   const brands = company.brands?.length ? company.brands : [company.name];
   // 신화탄성 탄성·페인트 계약서 칸 (시공장소·품질보증·구역, AS 보장, 후기 페이백) — 신화탄성 양식으로 쓴 계약(paintDoc)은 기능을 꺼도 칸 값 유지
@@ -158,7 +158,11 @@ function normalizeContractInput(db, user, data, existing) {
   // 계약자명은 등록 후 수정 불가
   const customerName = existing ? existing.customerName : String(data.customerName || '').trim();
   if (!customerName) throw new ApiError('고객명을 입력해 주세요.');
-  if (digitsOnly(data.customerPhone).length < 10) throw new ApiError('고객 연락처①을 올바르게 입력해 주세요.');
+  // 연락처① 비워 두기: 계약서 엑셀 가져오기(번호를 못 읽은 계약서)로 들어온 계약, 또는 원래 연락처가 없던 계약을 고칠 때만
+  //   (번호 일부만 적으면 오류 — 비우거나 끝까지 적어야 함)
+  const noPhoneOk = opts.allowNoPhone || (existing && !digitsOnly(existing.customerPhone));
+  const phoneDigits = digitsOnly(data.customerPhone);
+  if (phoneDigits.length < 10 && !(noPhoneOk && phoneDigits === '')) throw new ApiError('고객 연락처①을 올바르게 입력해 주세요.');
   if (data.customerPhone2 && digitsOnly(data.customerPhone2).length < 10) throw new ApiError('고객 연락처②를 올바르게 입력해 주세요.');
   if (!String(data.aptName || '').trim()) throw new ApiError('현장(아파트명)을 입력해 주세요.');
   if (!isDateKey(data.contractDate)) throw new ApiError('계약일을 선택해 주세요.');
@@ -2103,7 +2107,22 @@ export const imports = {
     rows.slice(0, IMPORT_BATCH_MAX).forEach((r) => {
       const name = String(r.customerName || '').trim();
       try {
-        const key = keyOf(r.contractDate, r.customerPhone, name, r.dong, r.ho);
+        // 연락처를 못 읽은 계약서: 연락처① 은 비워서 등록하고, 읽은 일부 번호는 메모에 '연락처 확인 필요' 로 남김
+        //   (연락처①이 없고 ②가 올바르면 ②를 ①로 올림)
+        let phone = String(r.customerPhone || '').trim();
+        let phone2 = String(r.customerPhone2 || '').trim();
+        const notes = [];
+        if (digitsOnly(phone).length < 10) {
+          if (phone) notes.push(`연락처 확인 필요: ${phone}`);
+          else notes.push('연락처 확인 필요: 계약서에 번호 없음');
+          phone = '';
+          if (digitsOnly(phone2).length >= 10) [phone, phone2] = [phone2, ''];
+        }
+        if (phone2 && digitsOnly(phone2).length < 10) {
+          notes.push(`연락처② 확인 필요: ${phone2}`);
+          phone2 = '';
+        }
+        const key = keyOf(r.contractDate, phone, name, r.dong, r.ho);
         if (seen.has(key)) {
           result.skipped += 1;
           return;
@@ -2121,8 +2140,8 @@ export const imports = {
           brand: brands.includes(r.brand) ? r.brand : brands[0],
           category,
           customerName: name,
-          customerPhone: r.customerPhone,
-          customerPhone2: r.customerPhone2 || '',
+          customerPhone: phone,
+          customerPhone2: phone2,
           aptName: String(r.aptName || '').trim(),
           dong: r.dong,
           ho: r.ho,
@@ -2136,10 +2155,10 @@ export const imports = {
           payments: deposit ? [{ kind: '계약금', method: PAYMENT_METHODS.includes(r.depositMethod) ? r.depositMethod : '계좌이체', amount: deposit, date: r.contractDate, memo: '계약서 엑셀' }] : [],
           asCoverage: !!r.asCoverage,
           reviewPayback: !!r.reviewPayback,
-          memo: String(r.memo || '').slice(0, 2000),
+          memo: [...notes, String(r.memo || '').trim()].filter(Boolean).join('\n').slice(0, 2000),
           ownerId: null,
         };
-        const fields = normalizeContractInput(db, user, input, null);
+        const fields = normalizeContractInput(db, user, input, null, { allowNoPhone: true });
         const cust = upsertCustomerForContract(db, user, fields.customerName, fields.customerPhone, fields.customerPhone2, fields);
         const contract = {
           ...fields,

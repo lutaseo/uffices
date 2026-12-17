@@ -2239,6 +2239,33 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   assert.equal(again.skipped, 1, '같은 계약일·연락처·고객명은 건너뜀');
   const twin = await admin.ok('imports', 'paintContracts', [{ ...row, ho: '1706' }]);
   assert.equal(twin.created, 1, '같은 분이 다른 집을 계약하면 따로 등록');
+  // 연락처를 못 읽은 계약서: 연락처 비워서 등록, 메모에 '연락처 확인 필요', 다른 무번호 고객과 섞이지 않음
+  const noTel = await admin.ok('imports', 'paintContracts', [
+    { ...row, customerName: '무번호고객', customerPhone: '010-??-4691', customerPhone2: '', ho: '1801' },
+    { ...row, customerName: '무번호고객', customerPhone: '', customerPhone2: '', ho: '1802' },
+    { ...row, customerName: '무번호둘', customerPhone: '', customerPhone2: '010-7474-0009', ho: '1803' },
+  ]);
+  assert.equal(noTel.created, 3, '연락처 없는 줄도 등록');
+  assert.equal(noTel.errors.length, 0);
+  const nl = await admin.ok('contracts', 'list', { keyword: '무번호' });
+  const items = (nl.items || nl).filter((x) => x.customerName.startsWith('무번호'));
+  const n1 = await admin.ok('contracts', 'get', items.find((x) => x.ho === '1801').id);
+  const n2 = await admin.ok('contracts', 'get', items.find((x) => x.ho === '1802').id);
+  const n3 = await admin.ok('contracts', 'get', items.find((x) => x.ho === '1803').id);
+  assert.equal(n1.customerPhone, '', '못 읽은 번호는 비움');
+  assert.ok(n1.memo.startsWith('연락처 확인 필요: 010-??-4691'), '읽은 일부 번호는 메모에');
+  assert.ok(n2.memo.includes('계약서에 번호 없음'));
+  assert.notEqual(n1.customerId, n2.customerId, '번호 없는 같은 이름도 현장이 다르면 다른 고객');
+  assert.equal(n3.customerPhone, '010-7474-0009', '연락처②만 있으면 ①로 올림');
+  // 번호 없는 계약도 수정 가능(비운 채로), 일부만 적으면 오류
+  await admin.ok('contracts', 'update', n1.id, { ...n1, memo: '고침' });
+  const part = await admin('contracts', 'update', n1.id, { ...n1, customerPhone: '010-12' });
+  assert.equal(part.status, 400, '번호 일부만은 오류');
+  await admin.ok('contracts', 'update', n1.id, { ...n1, customerPhone: '010-7474-0101' });
+  assert.equal((await admin.ok('contracts', 'get', n1.id)).customerPhone, '010-7474-0101', '나중에 번호 채움');
+  // 일반 등록은 여전히 연락처 필수
+  const plain = await admin('contracts', 'create', { ...base, customerName: '일반무번호', customerPhone: '' });
+  assert.equal(plain.status, 400, '일반 계약 등록은 연락처 필수');
   await sup.ok('companies', 'update', good.id, { features: {} });
 });
 
