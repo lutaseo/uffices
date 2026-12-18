@@ -122,7 +122,10 @@ export function tabApp() {
       window.sessionStorage.setItem(TAB_KEY, byPath);
       return byPath;
     }
-    return appOf(window.sessionStorage.getItem(TAB_KEY));
+    // 기사모바일은 /m 주소에서만 — 기사모바일을 열었던 탭이라도 일반 주소(/contracts 등)는 직원 로그인으로
+    //   (그대로 두면 관리자 화면에서 기사 로그인으로 요청이 가서 '권한이 없습니다', 새로고침하면 기사모바일로 튕김)
+    const remembered = appOf(window.sessionStorage.getItem(TAB_KEY));
+    return remembered === 'engineer' ? 'staff' : remembered;
   } catch {
     return byPath || 'staff';
   }
