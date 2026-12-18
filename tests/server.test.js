@@ -2263,6 +2263,27 @@ test('신화탄성 계약서 엑셀 일괄 등록(paintImport): 꺼진 업체는
   assert.equal(part.status, 400, '번호 일부만은 오류');
   await admin.ok('contracts', 'update', n1.id, { ...n1, customerPhone: '010-7474-0101' });
   assert.equal((await admin.ok('contracts', 'get', n1.id)).customerPhone, '010-7474-0101', '나중에 번호 채움');
+  // 곰팡이방지 비고: 새 줄은 함께 등록, 이미 있는 계약은 비고가 비었을 때만 채움 (건너뜀은 그대로)
+  const moldRow = { ...row, customerName: '비고고객', customerPhone: '010-7474-0201', ho: '1901', moldNote: '드레스룸,펜트리,신발장' };
+  await admin.ok('imports', 'paintContracts', [{ ...moldRow, moldNote: '' }, { ...moldRow, customerPhone: '010-7474-0202', ho: '1902' }]);
+  const mlr = await admin.ok('contracts', 'list', { keyword: '비고고객' });
+  const ml = (mlr.items || mlr).filter((x) => x.customerName === '비고고객');
+  const m1 = ml.find((x) => x.ho === '1901');
+  const m2 = ml.find((x) => x.ho === '1902');
+  assert.equal((await admin.ok('contracts', 'get', m2.id)).moldNote, '드레스룸,펜트리,신발장', '새 줄은 비고와 함께 등록');
+  assert.equal((await admin.ok('contracts', 'get', m1.id)).moldNote || '', '', '비고 없이 등록된 계약');
+  const fill = await admin.ok('imports', 'paintContracts', [moldRow, { ...moldRow, customerPhone: '010-7474-0202', ho: '1902', moldNote: '다른 값' }]);
+  assert.equal(fill.created, 0);
+  assert.equal(fill.skipped, 2);
+  assert.equal(fill.filled, 1, '비어 있던 1건만 채움');
+  const f1 = await admin.ok('contracts', 'get', m1.id);
+  assert.equal(f1.moldNote, '드레스룸,펜트리,신발장', '다시 올리면 빈 비고 채움');
+  assert.ok(f1.history.at(-1).action.includes('곰팡이방지 비고'), '변경이력에 남음');
+  assert.equal((await admin.ok('contracts', 'get', m2.id)).moldNote, '드레스룸,펜트리,신발장', '이미 있는 비고는 그대로');
+  // 고객명 없는 줄: 어느 집인지 오류에 표시
+  const noName = await admin.ok('imports', 'paintContracts', [{ ...row, customerName: '', ho: '2001' }]);
+  assert.equal(noName.errors.length, 1);
+  assert.ok(noName.errors[0].customerName.includes('107-2001'), '고객명 없는 줄은 현장으로 알려 줌');
   // 일반 등록은 여전히 연락처 필수
   const plain = await admin('contracts', 'create', { ...base, customerName: '일반무번호', customerPhone: '' });
   assert.equal(plain.status, 400, '일반 계약 등록은 연락처 필수');

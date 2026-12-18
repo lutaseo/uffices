@@ -88,7 +88,8 @@ function PaintImport() {
       const list = grid
         .slice(head + 1)
         .map((row) => mapPaintRow(Object.fromEntries(titles.map((t, i) => [t, row[i]]))))
-        .filter((r) => r.customerName);
+        // 고객명이 빈 줄도 빼지 않고 보여 줌 (빨간 줄 → 등록 때 오류로 알려 줌, 조용히 빠지지 않게)
+        .filter((r) => r.customerName || r.aptName || r.customerPhone);
       if (!list.length) throw new Error('등록할 줄이 없습니다.');
       setRows(list);
     } catch (err) {
@@ -97,13 +98,14 @@ function PaintImport() {
   };
 
   const run = async () => {
-    const total = { created: 0, skipped: 0, errors: [] };
+    const total = { created: 0, skipped: 0, filled: 0, errors: [] };
     try {
       for (let i = 0; i < rows.length; i += BATCH) {
         setBusy(`${Math.min(i + BATCH, rows.length)} / ${rows.length}건 등록 중…`);
         const r = await imports.paintContracts(rows.slice(i, i + BATCH));
         total.created += r.created;
         total.skipped += r.skipped;
+        total.filled += r.filled || 0;
         total.errors.push(...r.errors);
       }
       setResult(total);
@@ -116,7 +118,7 @@ function PaintImport() {
   };
 
   // 연락처를 못 읽은 줄도 등록됨 (연락처 비움 + 메모에 '연락처 확인 필요') — 계약일·아파트가 없을 때만 빨강
-  const bad = (r) => !r.contractDate || !r.aptName;
+  const bad = (r) => !r.contractDate || !r.aptName || !r.customerName;
   const phoneBad = (r) => r.customerPhone.replace(/\D/g, '').length < 10 || (r.customerPhone2 && r.customerPhone2.replace(/\D/g, '').length < 10);
   return (
     <section className="import-box">
@@ -149,7 +151,7 @@ function PaintImport() {
                 {rows.map((r, i) => (
                   <tr key={i} className={bad(r) ? 'text-red' : ''}>
                     <td>{r.contractDate || '날짜?'}</td>
-                    <td>{r.customerName}</td>
+                    <td>{r.customerName || '고객명 없음'}</td>
                     <td>
                       {r.customerPhone}
                       {r.customerPhone2 && <div className="sub-text">{r.customerPhone2}</div>}
@@ -172,6 +174,7 @@ function PaintImport() {
       {result && (
         <div className="import-result">
           등록 {result.created}건 · 이미 있어 건너뜀 {result.skipped}건
+          {result.filled > 0 && ` (그중 곰팡이방지 비고 채움 ${result.filled}건)`}
           {result.errors.length > 0 && (
             <ul className="text-red">
               {result.errors.map((e, i) => (
