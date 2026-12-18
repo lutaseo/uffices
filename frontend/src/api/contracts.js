@@ -2098,11 +2098,11 @@ export const imports = {
     const company = db.companies.find((c) => c.id === user.companyId);
     const brands = company.brands?.length ? company.brands : [company.name];
     const cats = companyCategories(company);
-    const result = { created: 0, skipped: 0, errors: [] };
+    const result = { created: 0, skipped: 0, filled: 0, errors: [] };
     // 같은 계약: 계약일·연락처·고객명·현장(동·호) — 한 분이 두 집을 계약해도 따로 등록
     const bare = (v) => String(v || '').replace(/\s+/g, '');
     const keyOf = (date, phone, name, dong, ho) => `${date}|${digitsOnly(phone)}|${bare(name)}|${bare(dong)}|${bare(ho)}`;
-    const seen = new Set(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => keyOf(c.contractDate, c.customerPhone, c.customerName, c.dong, c.ho)));
+    const seen = new Map(db.contracts.filter((c) => c.companyId === user.companyId && !c.deletedAt).map((c) => [keyOf(c.contractDate, c.customerPhone, c.customerName, c.dong, c.ho), c]));
     const won0 = (v) => Math.max(0, Math.round(Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0));
     rows.slice(0, IMPORT_BATCH_MAX).forEach((r) => {
       const name = String(r.customerName || '').trim();
@@ -2124,6 +2124,14 @@ export const imports = {
         }
         const key = keyOf(r.contractDate, phone, name, r.dong, r.ho);
         if (seen.has(key)) {
+          // 이미 있는 계약은 건너뜀 — 단 '곰팡이방지 비고'가 비어 있으면 엑셀 값으로 채움 (예전 가져오기에서 빠진 신발장·안방 외벽 등)
+          const had = seen.get(key);
+          const note = String(r.moldNote || '').trim().slice(0, 200);
+          if (had && note && !had.moldNote && (had.paintDoc || paintStyleOn(company))) {
+            had.moldNote = note;
+            addHistory(had, user, '계약서 엑셀에서 곰팡이방지 비고 채움', [{ label: '곰팡이방지 비고', from: '-', to: note }]);
+            result.filled += 1;
+          }
           result.skipped += 1;
           return;
         }
@@ -2155,6 +2163,7 @@ export const imports = {
           payments: deposit ? [{ kind: '계약금', method: PAYMENT_METHODS.includes(r.depositMethod) ? r.depositMethod : '계좌이체', amount: deposit, date: r.contractDate, memo: '계약서 엑셀' }] : [],
           asCoverage: !!r.asCoverage,
           reviewPayback: !!r.reviewPayback,
+          moldNote: String(r.moldNote || ''),
           memo: [...notes, String(r.memo || '').trim()].filter(Boolean).join('\n').slice(0, 2000),
           ownerId: null,
         };
@@ -2173,16 +2182,16 @@ export const imports = {
         };
         addHistory(contract, user, '계약서 엑셀에서 등록');
         db.contracts.push(contract);
-        seen.add(key);
+        seen.set(key, contract);
         result.created += 1;
       } catch (e) {
-        result.errors.push({ customerName: name, message: e.message });
+        // 고객명이 없는 줄도 어느 집인지 알 수 있게 현장을 붙여 알려 줌
+        const site = [String(r.aptName || '').trim(), [r.dong, r.ho].filter(Boolean).join('-')].filter(Boolean).join(' ');
+        result.errors.push({ customerName: name || `(고객명 없음) ${site}`.trim(), message: e.message });
       }
     });
-    if (result.created) {
-      invalidateNumbers(db);
-      saveDb(db);
-    }
+    if (result.created) invalidateNumbers(db);
+    if (result.created || result.filled) saveDb(db);
     return result;
   },
 };
