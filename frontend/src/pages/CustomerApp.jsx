@@ -6,6 +6,7 @@ import { formatPhone, won } from '../utils/format.js';
 import { formatKoreanDate } from '../utils/date.js';
 import { navigate } from '../router.js';
 import ContractDocument from '../components/ContractDocument.jsx';
+import BrandMark from '../components/BrandMark.jsx';
 
 // 고객모바일 (/{업체}/c, 알림톡 링크 /{업체}/c/{고유값})
 //   - 링크로 들어오면 입력 없이 바로 로그인
@@ -88,7 +89,7 @@ export default function CustomerApp({ companyCode, token }) {
   return (
     <div className="cust-app">
       <header className="cust-head">
-        <span className="logo-box">VB</span>
+        <BrandMark />
         <div>
           <strong>{title}</strong>
           <div>고객모바일</div>

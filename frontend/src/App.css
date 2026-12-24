@@ -962,14 +962,17 @@ optgroup {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 30px;
   height: 30px;
-  background: #1a6fe0;
-  color: #fff;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: -0.5px;
-  border-radius: 6px;
+  background: #0b1628;
+  border-radius: 7px;
+}
+
+.logo-box svg {
+  width: 70%;
+  height: 70%;
+  display: block;
 }
 
 .logo-box.large {
