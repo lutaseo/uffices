@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { API_MODE, companies } from '../api/index.js';
 import { usePageTitle } from '../utils/title.js';
@@ -66,6 +66,9 @@ const loadCredential = async () => {
   }
 };
 
+// 로그인 화면 아래 '계정 발급·이용기간 문의' 운영자 연락처 (누르면 휴대폰에서 바로 전화)
+const OPERATOR_TEL = '010-2479-4510';
+
 export const setLoginEntry = (kind) => setTabApp(kind);
 export const loginEntry = () => tabApp();
 
@@ -101,6 +104,8 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
     };
   }, [canRemember, companyCode, kind]);
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const pwRef = useRef(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const handleSubmit = async (e) => {
@@ -122,12 +127,15 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
     } catch (err) {
       setError(err.message);
       setSubmitting(false);
+      // 틀린 비밀번호는 지우고 비밀번호 칸으로 — 다시 칠 때 일일이 지우지 않게
+      setPassword('');
+      setTimeout(() => pwRef.current?.focus(), 0);
     }
   };
 
   return (
     <div className="login-bg">
-      <div className="login-card">
+      <div className={`login-card kind-${kind}`}>
         <div className="login-left">
           <BrandMark className="large" />
           <h1>{company ? `${company.name} VerityBase` : 'VerityBase'}</h1>
@@ -138,6 +146,7 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <fieldset className="login-fields" disabled={!!companyCode && company === null}>
           <input
             type="text"
             name="username"
@@ -146,17 +155,29 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
             value={loginId}
             onChange={(e) => setLoginId(e.target.value)}
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             autoFocus
           />
-          <input
-            type="password"
-            name="password"
-            id="login-password"
-            placeholder="비밀번호 입력"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
+          <div className="login-pw">
+            <input
+              ref={pwRef}
+              type={showPw ? 'text' : 'password'}
+              name="password"
+              id="login-password"
+              placeholder="비밀번호 입력"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <button type="button" className="login-pw-toggle" onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPw((v) => !v)} aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
+              {showPw ? '숨기기' : '보기'}
+            </button>
+          </div>
           {canRemember && (
             <label className="login-remember">
               <input type="checkbox" checked={rememberId} onChange={(e) => setRememberId(e.target.checked)} /> 아이디·비밀번호 저장
@@ -165,11 +186,15 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
           <button type="submit" disabled={submitting}>
             {submitting ? '로그인 중...' : '로그인'}
           </button>
+          </fieldset>
           {error && <p className="login-error">{error}</p>}
         </form>
 
         <div className="login-footer">
-          ⓘ 계정 발급 및 이용기간 문의는 운영자에게 연락해 주세요. &nbsp; ⓒ VerityBase. ALL RIGHTS RESERVED
+          <span>
+            ⓘ 계정 발급 및 이용기간 문의: <a href={`tel:${OPERATOR_TEL.replace(/-/g, '')}`}>{OPERATOR_TEL}</a>
+          </span>
+          <span className="login-copy">ⓒ VerityBase. ALL RIGHTS RESERVED</span>
         </div>
 
         {API_MODE === 'demo' && (
@@ -194,7 +219,7 @@ function UsePeriod({ start, end }) {
   else if (days === 0) note = '오늘까지';
   return (
     <p className={`login-period ${days < 0 ? 'expired' : days <= 30 ? 'soon' : ''}`}>
-      사용 가능 기간 <b>{start ? `${start} ~ ` : '~ '}{end}</b> 까지 · {note}
+      사용 가능 기간 <b>{start ? `${start} ~ ` : '~ '}{end}</b> 까지 · <span className="nowrap">{note}</span>
     </p>
   );
 }

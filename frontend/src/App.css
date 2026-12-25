@@ -976,10 +976,10 @@ optgroup {
 }
 
 .logo-box.large {
-  width: 38px;
-  height: 38px;
-  font-size: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
 .logo-text {
@@ -1110,6 +1110,49 @@ optgroup {
   font-size: 14px;
 }
 
+/* 로그인 화면 종류마다 바탕색 (앱 아이콘과 같은 색): 기사모바일 주황, 상담실장 초록 */
+.login-card.kind-engineer {
+  background: #ea580c;
+}
+.login-card.kind-engineer .login-kind {
+  color: #c2410c;
+}
+.login-card.kind-manager {
+  background: #15803d;
+}
+.login-card.kind-manager .login-kind {
+  color: #166534;
+}
+
+/* 비밀번호 보기/숨기기 */
+.login-pw {
+  position: relative;
+}
+.login-pw input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 72px;
+}
+.login-pw .login-pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  min-width: 56px;
+  height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 4px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-pw .login-pw-toggle:hover {
+  background: #e2e8f0;
+}
+
 /* 로그인 화면 구분: 일반화면 / 기사모바일 */
 .login-kind {
   display: inline-block;
@@ -1152,19 +1195,58 @@ optgroup {
   padding: 0;
 }
 
-.login-form button {
+.login-form .login-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.login-form .login-fields:disabled {
+  opacity: 0.55;
+}
+
+/* 로그인 버튼: 흰 바탕으로 채워 가장 눈에 띄게 (글자색은 화면 종류 색) */
+.login-fields > button,
+.login-form > button {
   height: 48px;
-  background: transparent;
+  background: #fff;
   border: 1px solid #fff;
-  color: #fff;
+  color: #1a6fe0;
   border-radius: 4px;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.login-form button:hover {
-  background: rgba(255, 255, 255, 0.12);
+.login-fields > button:hover:not(:disabled),
+.login-form > button:hover {
+  background: #eef4ff;
+}
+
+.login-fields > button:disabled {
+  cursor: default;
+}
+
+.login-card.kind-engineer .login-fields > button {
+  color: #c2410c;
+}
+
+.login-card.kind-manager .login-fields > button {
+  color: #166534;
+}
+
+/* 한글 줄바꿈을 낱말 단위로 ('실장)'만 다음 줄로 떨어지지 않게) */
+.login-card {
+  word-break: keep-all;
+}
+
+.login-period .nowrap,
+.login-footer .login-copy {
+  white-space: nowrap;
 }
 
 .login-error {
@@ -1178,9 +1260,19 @@ optgroup {
 
 .login-footer {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
   font-size: 12px;
   opacity: 0.9;
   line-height: 1.7;
+}
+
+.login-footer a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .login-demo {
