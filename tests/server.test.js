@@ -255,6 +255,15 @@ test('계약 상세: 같은 계약자·현장 시공 묶음, 입금/환불/수�
   const b = await admin.ok('contracts', 'create', { ...site, category: '청소', totalAmount: 300000 });
   await admin.ok('contracts', 'create', { ...site, ho: '999', category: '탄성' }); // 다른 호수 → 다른 묶음
 
+  // 한 칸 찾기(q): 낱말마다 이름·아파트·동·호, 숫자는 전화번호
+  const qCount = async (q) => (await admin.ok('contracts', 'list', { q })).filter((c) => c.customerName === '묶음고객').length;
+  assert.equal(await qCount('묶음고객'), 3, '이름');
+  assert.equal(await qCount('7070'), 3, '전화 일부');
+  assert.equal(await qCount('010-7070-8080'), 3, '전화 전체(빼기표)');
+  assert.equal(await qCount('묶음아파트 202호'), 2, '아파트 + 호');
+  assert.equal(await qCount('묶음아파트 999호'), 1);
+  assert.equal(await qCount('묶음고객 없는말'), 0, '낱말 모두 맞아야 함');
+
   const g = await admin.ok('contracts', 'group', a.id);
   assert.deepEqual(g.contracts.map((c) => c.id).sort(), [a.id, b.id].sort());
   assert.equal(g.otherContracts.length, 1, '같은 계약자의 다른 현장');

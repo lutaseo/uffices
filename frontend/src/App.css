@@ -6550,26 +6550,29 @@ select.pf-input { cursor: pointer; }
   margin-top: 6px;
 }
 
-/* 상담실장 태블릿: 계약 상세 표(입금·상세시공)가 오른쪽에서 잘리지 않게 — 칸 여백 줄이고 제목·긴 글은 줄바꿈 */
+/* 태블릿(좁은 PC 창 포함): 계약 상세 표(입금·상세시공)가 오른쪽에서 잘리지 않게 — 칸 여백 줄이고 제목·긴 글은 줄바꿈
+   (처음엔 상담실장 화면만, 이제 직원 화면도) */
 @media screen and (min-width: 700px) and (max-width: 1199px) {
+  .contract-detail .table-responsive > table th,
+  .contract-detail .table-responsive > table td,
   .consult-mode .page-card .table-responsive > table th,
   .consult-mode .page-card .table-responsive > table td {
     padding-left: 4px;
     padding-right: 4px;
-  }
-  .consult-mode .page-card .table-responsive > table th {
-    white-space: normal;
-    word-break: keep-all;
-  }
-  .consult-mode .page-card .table-responsive > table td {
     white-space: normal;
     word-break: keep-all;
   }
 }
 
-/* 상담실장 화면: 계약 상세에서 값이 없는 줄은 숨김 (값을 넣는 건 [수정] 화면) */
+/* 계약 상세에서 값이 없는 줄은 숨김 (값을 넣는 건 [수정] 화면) — 상담실장 화면은 늘, 직원 화면은 휴대폰에서만
+   (PC·태블릿 직원 화면은 빈 칸을 보고 '아직 안 넣음'을 알아채는 데 써서 그대로) */
 .consult-mode .info-grid tr.empty-row {
   display: none;
+}
+@media screen and (max-width: 768px) {
+  .info-grid tr.empty-row {
+    display: none;
+  }
 }
 
 /* 상담실장 휴대폰: 맨 위(날짜·이름·로그아웃)를 한 줄로 줄여 내용이 바로 보이게 */
@@ -6606,9 +6609,12 @@ select.pf-input { cursor: pointer; }
   }
 }
 
-/* 계약 목록 찾기: '날짜·조건' 접기 버튼은 휴대폰에서만 (PC·태블릿은 늘 펼침) */
+/* 계약 목록 찾기: '자세히 찾기' 접기 버튼은 휴대폰에서만 (PC·태블릿은 늘 펼침) */
 .btn-filter-more {
   display: none;
+}
+.filter-fields {
+  display: contents;
 }
 @media screen and (max-width: 768px) {
   .btn-filter-more {
@@ -6624,6 +6630,16 @@ select.pf-input { cursor: pointer; }
     cursor: pointer;
   }
   .filter-box:not(.more-open) .filter-row.filter-more:not(.filter-selects) {
+    display: none;
+  }
+  .filter-box:not(.more-open) .filter-fields {
+    display: none;
+  }
+  .filter-box .filter-q {
+    flex: 1 1 100%;
+  }
+  /* 맨 위에 [+ 계약 등록]이 있으니 찾기 칸 아래 [+ 계약등록]은 휴대폰에서 숨김 (엑셀다운로드는 그대로) */
+  .filter-actions .btn-new-contract {
     display: none;
   }
   /* 선택칸 줄은 숨겨도 그 안의 [+ 계약등록]·[엑셀다운로드]는 보이게 */
@@ -6645,5 +6661,23 @@ select.pf-input { cursor: pointer; }
   .content select,
   .content textarea {
     font-size: 16px;
+  }
+}
+
+/* 태블릿·휴대폰(손가락 화면): 계약 상세의 작은 버튼(목록으로·입금등록·할인·수정·AS 접수·삭제·계약서·알림톡·시공 추가·✏️🗑️)을 손가락 크기로. PC 는 그대로 */
+@media (hover: none) and (pointer: coarse) {
+  .contract-detail .btn-outline-action,
+  .contract-detail .btn-dark-action,
+  .contract-detail .btn-dark-lg.sm,
+  .contract-detail .btn-talk-sm,
+  .contract-detail .btn-map {
+    min-height: 38px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .contract-detail .btn-edit-icon,
+  .contract-detail .btn-delete-icon {
+    min-width: 40px;
+    min-height: 38px;
   }
 }
