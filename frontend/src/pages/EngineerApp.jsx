@@ -49,6 +49,7 @@ export default function EngineerApp({ route }) {
           type="button"
           className="btn-logout"
           onClick={async () => {
+            if (!window.confirm('로그아웃할까요?')) return; // 머리줄 버튼이라 실수로 누르기 쉬움
             const back = loginEntry() === 'engineer' ? '/m' : '/'; // 기사모바일(/m)로 들어왔으면 기사 로그인 화면으로
             await logout();
             navigate(back, { replace: true });
@@ -67,7 +68,7 @@ export default function EngineerApp({ route }) {
 }
 
 // 상세 화면에 갔다 돌아와도 보던 달력·날짜 그대로
-const memo = { view: 'calendar', date: null, ym: null };
+const memo = { view: 'upcoming', date: null, ym: null }; // 처음엔 '오늘 이후 30일' 목록 (다음 일정이 바로 보이게)
 
 // 달력 칸 만들기 (앞쪽 빈칸 + 그달 날짜)
 function monthCells(year, month) {
@@ -672,14 +673,18 @@ function ContractView({ id, step }) {
               {siteText(c)} <MapLink name={c.aptName} />
             </td>
           </tr>
-          <tr>
-            <th>입주예정일</th>
-            <td colSpan={5}>{c.moveInDate}</td>
-          </tr>
-          <tr>
-            <th>고객 참고사항</th>
-            <td colSpan={5} className="pre-wrap">{c.customerNote}</td>
-          </tr>
+          {c.moveInDate && (
+            <tr>
+              <th>입주예정일</th>
+              <td colSpan={5}>{c.moveInDate}</td>
+            </tr>
+          )}
+          {c.customerNote && (
+            <tr>
+              <th>고객 참고사항</th>
+              <td colSpan={5} className="pre-wrap">{c.customerNote}</td>
+            </tr>
+          )}
           {c.paperPhotoCount > 0 && (
             <tr>
               <th>실물 계약서</th>
@@ -728,16 +733,18 @@ function ContractView({ id, step }) {
               ))}
             </td>
           </tr>
-          <tr>
-            <th>패키지</th>
-            <td colSpan={3}>
-              <LineItems lines={c.lineItems} kind="패키지" />
-            </td>
-            <th>추가시공품목</th>
-            <td>
-              <LineItems lines={c.lineItems} kind="추가시공품목" extra={c.items} />
-            </td>
-          </tr>
+          {(c.lineItems?.length > 0 || c.items) && (
+            <tr>
+              <th>패키지</th>
+              <td colSpan={3}>
+                <LineItems lines={c.lineItems} kind="패키지" />
+              </td>
+              <th>추가시공품목</th>
+              <td>
+                <LineItems lines={c.lineItems} kind="추가시공품목" extra={c.items} />
+              </td>
+            </tr>
+          )}
           {c.paintDoc && (
             <tr>
               <th>[신화탄성] 시공범위</th>
@@ -756,10 +763,12 @@ function ContractView({ id, step }) {
               </div>
             </td>
           </tr>
-          <tr>
-            <th>기사전달사항</th>
-            <td colSpan={5} className="pre-wrap">{c.engineerNote}</td>
-          </tr>
+          {c.engineerNote && (
+            <tr>
+              <th>기사전달사항</th>
+              <td colSpan={5} className="pre-wrap">{c.engineerNote}</td>
+            </tr>
+          )}
           {mine.map((s) =>
             s.memo ? (
               <tr key={s.stepIndex}>
