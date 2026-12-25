@@ -54,6 +54,7 @@ export default function ScheduleManagement() {
   const [year, setYear] = useState(saved?.year || now.getFullYear());
   const [month, setMonth] = useState(saved?.month || now.getMonth() + 1);
   const [selectedDate, setSelectedDate] = useState(saved?.selectedDate || null);
+  const [noticeOpen, setNoticeOpen] = useState(false); // 휴대폰: 위 안내문은 접어 둠 (달력이 바로 보이게)
   // 태블릿(769~1199px)은 상세일정이 달력 아래에 열림 → 날짜를 누르면 상세일정까지 내려 줌
   const detailRef = useRef(null);
   const scrollToDetail = useRef(false);
@@ -274,8 +275,13 @@ export default function ScheduleManagement() {
   return (
     <div className="page-card">
       <div className="page-header">
-        <h2>기사일정관리</h2>
-        <ul className="notice-list">
+        <h2>
+          기사일정관리
+          <button type="button" className="btn-notice-toggle" onClick={() => setNoticeOpen((v) => !v)} aria-expanded={noticeOpen}>
+            {noticeOpen ? '안내 접기 ▲' : '안내 ▼'}
+          </button>
+        </h2>
+        <ul className={`notice-list schedule-notice ${noticeOpen ? 'open' : ''}`}>
           <li>계약서에 입력된 시공일정(1~3차)과 배정 기사, 기사 휴무가 날짜별로 표시됩니다.</li>
           <li>날짜를 클릭하면 우측에 상세 일정이 표시되며, 일정/기사 변경은 계약서에 바로 반영됩니다.</li>
           <li>
@@ -501,7 +507,7 @@ export default function ScheduleManagement() {
                         <td className="sc-time" data-label="시간">{timeLabel(row) || '-'}</td>
                         <td className="sc-cust" data-label="계약자">
                           {row.contract.customerName}
-                          <div className="sub-text">{row.contract.customerPhone}</div>
+                          <div className="sub-text sc-phone">{row.contract.customerPhone}</div>
                         </td>
                         <td className="text-left sc-addr" data-label="현장">
                           <div>

@@ -6738,3 +6738,60 @@ select.pf-input { cursor: pointer; }
     min-height: 38px;
   }
 }
+
+/* 일정관리 PC(1200px 이상): 달력 480px 고정 → 화면에 맞춰 넓게 (상세일정이 열려 있으면 반씩, 닫혀 있으면 달력 최대 960px) */
+@media screen and (min-width: 1200px) {
+  .schedule-split-layout > .calendar-left-section {
+    width: auto;
+    flex: 1 1 560px;
+    max-width: 960px;
+  }
+  .schedule-split-layout > .detail-right-section {
+    flex: 1 1 560px;
+    min-width: 0;
+  }
+  .calendar-cell {
+    min-height: 96px;
+  }
+}
+/* 일정관리 상세 표: 전화번호는 한 줄로 ('010-' / '5074-' 처럼 쪼개지지 않게) */
+.schedule-detail-table .sc-phone {
+  white-space: nowrap;
+}
+/* 일정관리 달 이동(◀ ▶ 오늘): 손가락 화면에서 누르기 쉽게 */
+@media (hover: none) and (pointer: coarse) {
+  .calendar-header-control .btn-month-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  .calendar-header-control .btn-preset {
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 15px;
+  }
+}
+/* 일정관리 위 안내문: 휴대폰에서는 접어 두고 '안내 ▼'로 펼침 (PC·태블릿은 늘 보임, 버튼 없음) */
+.btn-notice-toggle {
+  display: none;
+}
+@media screen and (max-width: 768px) {
+  .btn-notice-toggle {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 10px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .schedule-notice:not(.open) {
+    display: none;
+  }
+}
