@@ -333,7 +333,7 @@ function MainLayout({ route }) {
           )}
           <span className="welcome-date">{formatKoreanDate(today())}</span>
           <span>
-            {user.name}({ROLE_LABELS[user.role]})님 환영합니다.
+            {user.name}({ROLE_LABELS[user.role]})님<span className="welcome-hello"> 환영합니다.</span>
           </span>
           {daysLeft !== null && daysLeft <= 14 && (
             <span className="period-warning">이용기간 만료 {daysLeft}일 전 ({periodEnd})</span>

@@ -195,7 +195,8 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
               {siteText(head)} <MapLink name={head.aptName} />
             </td>
           </tr>
-          <tr>
+          {/* empty-row: 값이 없는 줄 — 상담실장 화면에서만 숨김 (CSS .consult-mode .empty-row) */}
+          <tr className={!head.moveInDate && !head.taxInvoice && !head.cashReceipt ? 'empty-row' : undefined}>
             <th>입주예정일</th>
             <td>{head.moveInDate}</td>
             <th>세금계산서</th>
@@ -204,7 +205,7 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
             <td>{head.cashReceipt}</td>
           </tr>
           {/* 예전 프로그램의 '기타사항'(계약메모·서비스)은 화면에 보이지 않게 — 기록(memo)은 그대로 보관 */}
-          <tr>
+          <tr className={!selected.customerNote ? 'empty-row' : undefined}>
             <th>고객 참고사항</th>
             <td colSpan={5} className="pre-wrap">
               {selected.customerNote}
@@ -296,11 +297,11 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
               </td>
             </tr>
           )}
-          <tr>
+          <tr className={!selected.engineerNote ? 'empty-row' : undefined}>
             <th>기사전달사항</th>
             <td colSpan={5} className="pre-wrap">{selected.engineerNote}</td>
           </tr>
-          <tr>
+          <tr className={!data.notes.length ? 'empty-row' : undefined}>
             <th>상담내역</th>
             <td colSpan={5}>
               {data.notes.slice(0, 3).map((n) => (
@@ -310,7 +311,7 @@ export default function ContractDetail({ contractId, initialTab, focus, onBack, 
               ))}
             </td>
           </tr>
-          <tr>
+          <tr className={!selected.happyCallMemo ? 'empty-row' : undefined}>
             <th>고객상담</th>
             <td colSpan={5} className="pre-wrap">{selected.happyCallMemo}</td>
           </tr>
