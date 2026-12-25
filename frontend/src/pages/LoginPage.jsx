@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { API_MODE, companies } from '../api/index.js';
 import { usePageTitle } from '../utils/title.js';
@@ -101,6 +101,8 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
     };
   }, [canRemember, companyCode, kind]);
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const pwRef = useRef(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const handleSubmit = async (e) => {
@@ -122,12 +124,15 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
     } catch (err) {
       setError(err.message);
       setSubmitting(false);
+      // 틀린 비밀번호는 지우고 비밀번호 칸으로 — 다시 칠 때 일일이 지우지 않게
+      setPassword('');
+      setTimeout(() => pwRef.current?.focus(), 0);
     }
   };
 
   return (
     <div className="login-bg">
-      <div className="login-card">
+      <div className={`login-card kind-${kind}`}>
         <div className="login-left">
           <BrandMark className="large" />
           <h1>{company ? `${company.name} VerityBase` : 'VerityBase'}</h1>
@@ -146,17 +151,29 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
             value={loginId}
             onChange={(e) => setLoginId(e.target.value)}
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             autoFocus
           />
-          <input
-            type="password"
-            name="password"
-            id="login-password"
-            placeholder="비밀번호 입력"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
+          <div className="login-pw">
+            <input
+              ref={pwRef}
+              type={showPw ? 'text' : 'password'}
+              name="password"
+              id="login-password"
+              placeholder="비밀번호 입력"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <button type="button" className="login-pw-toggle" onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPw((v) => !v)} aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
+              {showPw ? '숨기기' : '보기'}
+            </button>
+          </div>
           {canRemember && (
             <label className="login-remember">
               <input type="checkbox" checked={rememberId} onChange={(e) => setRememberId(e.target.checked)} /> 아이디·비밀번호 저장
