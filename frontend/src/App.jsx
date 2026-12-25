@@ -313,7 +313,8 @@ function MainLayout({ route }) {
       {fairOpen && <FairModal onSaved={() => window.dispatchEvent(new Event('vb:fairs-changed'))} onClose={() => setFairOpen(false)} />}
       <div className="sub-header">
         <div className="quick-btn-group">
-          {can('contract.create') && (
+          {/* 상담홈에는 큰 '+ 계약 등록' 버튼이 따로 있어 위쪽 작은 버튼은 숨김 */}
+          {can('contract.create') && !(consult && path === '/consult') && (
             <a className="btn-quick blue" {...linkProps('/contracts/new', go)}>
               + 계약 등록
             </a>

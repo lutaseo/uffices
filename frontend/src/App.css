@@ -4883,17 +4883,52 @@ a.btn-quick.blue:hover {
 .consult-more {
   margin-top: 12px;
 }
-/* 상담실장 화면에서는 입력칸·선택칸·탭을 크게 (태블릿 터치) */
-.consult-mode .page-card input.input-text,
-.consult-mode .page-card select,
-.consult-mode .page-card textarea {
+/* 상담실장 화면에서는 입력칸·선택칸·탭을 크게 (태블릿 터치)
+   글자 16px: 아이패드는 16px 보다 작은 칸을 누르면 화면을 확대해 버림 */
+.consult-mode .content input.input-text,
+.consult-mode .content input[type='text'],
+.consult-mode .content input[type='tel'],
+.consult-mode .content input[type='date'],
+.consult-mode .content input[type='number'],
+.consult-mode .content select,
+.consult-mode .content textarea {
   min-height: 40px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .consult-mode .page-card input[type='radio'],
 .consult-mode .page-card input[type='checkbox'] {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+}
+/* 계약 등록·상세의 작은 버튼(고객명검색·주소 검색·초기화·직접입력·입금 추가·확인/취소 등)을 손가락 크기로 */
+.consult-mode .page-card .btn-dark-sm,
+.consult-mode .page-card .btn-dark-lg,
+.consult-mode .page-card .btn-postcode,
+.consult-mode .page-card .btn-outline-action,
+.consult-mode .page-card .pay-row-delete {
+  min-height: 40px;
+  padding-left: 14px;
+  padding-right: 14px;
+  font-size: 15px;
+}
+.consult-mode .page-card .btn-dark-lg:not(.sm) {
+  min-height: 44px;
+  min-width: 88px;
+}
+/* 휴대폰: 위쪽 메뉴 5개가 한 줄에 다 보이게 (내 정보가 화면 밖으로 밀리지 않게) */
+@media screen and (max-width: 768px) {
+  .consult-mode .app-header .nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding: 8px 2px;
+    font-size: 13px;
+    letter-spacing: -0.3px;
+  }
+  .consult-mode .app-header .nav-icon {
+    font-size: 17px;
+    margin-bottom: 2px;
+  }
 }
 .consult-mode .detail-tabs button {
   min-height: 44px;
