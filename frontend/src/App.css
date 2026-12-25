@@ -6795,3 +6795,62 @@ select.pf-input { cursor: pointer; }
     display: none;
   }
 }
+
+/* 상담내역: 수정 중 표시 (아래쪽 기록의 [수정]을 눌러도 무엇을 고치는지 분명하게) */
+.call-form.editing {
+  border: 2px solid #f59e0b;
+  background: #fffbeb;
+  scroll-margin-top: 12px;
+}
+.call-edit-banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.call-form {
+  scroll-margin-top: 12px;
+}
+/* 목록 전화번호: 누르면 전화 */
+.call-item-head .call-tel {
+  font-weight: 700;
+  color: #0f172a;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.call-item-head .call-tel:hover {
+  text-decoration: underline;
+}
+/* 휴대폰: 입력칸은 '통화내역 적기 ▼'로 접어 둠 (수정 중이거나 펼치면 보임). PC·태블릿은 늘 펼침, 버튼 없음 */
+.btn-call-form-toggle {
+  display: none;
+}
+@media screen and (max-width: 768px) {
+  .btn-call-form-toggle {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 10px;
+    border: 1px solid #1a6fe0;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1a6fe0;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .call-form:not(.open) {
+    display: none;
+  }
+  .call-divider {
+    margin: 14px 0 10px;
+  }
+  .call-item-head .call-tel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 16px;
+  }
+}
