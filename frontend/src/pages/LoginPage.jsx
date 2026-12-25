@@ -66,6 +66,9 @@ const loadCredential = async () => {
   }
 };
 
+// 로그인 화면 아래 '계정 발급·이용기간 문의' 운영자 연락처 (누르면 휴대폰에서 바로 전화)
+const OPERATOR_TEL = '010-2479-4510';
+
 export const setLoginEntry = (kind) => setTabApp(kind);
 export const loginEntry = () => tabApp();
 
@@ -143,6 +146,7 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <fieldset className="login-fields" disabled={!!companyCode && company === null}>
           <input
             type="text"
             name="username"
@@ -182,11 +186,15 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
           <button type="submit" disabled={submitting}>
             {submitting ? '로그인 중...' : '로그인'}
           </button>
+          </fieldset>
           {error && <p className="login-error">{error}</p>}
         </form>
 
         <div className="login-footer">
-          ⓘ 계정 발급 및 이용기간 문의는 운영자에게 연락해 주세요. &nbsp; ⓒ VerityBase. ALL RIGHTS RESERVED
+          <span>
+            ⓘ 계정 발급 및 이용기간 문의: <a href={`tel:${OPERATOR_TEL.replace(/-/g, '')}`}>{OPERATOR_TEL}</a>
+          </span>
+          <span className="login-copy">ⓒ VerityBase. ALL RIGHTS RESERVED</span>
         </div>
 
         {API_MODE === 'demo' && (
@@ -211,7 +219,7 @@ function UsePeriod({ start, end }) {
   else if (days === 0) note = '오늘까지';
   return (
     <p className={`login-period ${days < 0 ? 'expired' : days <= 30 ? 'soon' : ''}`}>
-      사용 가능 기간 <b>{start ? `${start} ~ ` : '~ '}{end}</b> 까지 · {note}
+      사용 가능 기간 <b>{start ? `${start} ~ ` : '~ '}{end}</b> 까지 · <span className="nowrap">{note}</span>
     </p>
   );
 }

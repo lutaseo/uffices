@@ -1195,19 +1195,58 @@ optgroup {
   padding: 0;
 }
 
+.login-form .login-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.login-form .login-fields:disabled {
+  opacity: 0.55;
+}
+
+/* 로그인 버튼: 흰 바탕으로 채워 가장 눈에 띄게 (글자색은 화면 종류 색) */
+.login-fields > button,
 .login-form > button {
   height: 48px;
-  background: transparent;
+  background: #fff;
   border: 1px solid #fff;
-  color: #fff;
+  color: #1a6fe0;
   border-radius: 4px;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
+.login-fields > button:hover:not(:disabled),
 .login-form > button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: #eef4ff;
+}
+
+.login-fields > button:disabled {
+  cursor: default;
+}
+
+.login-card.kind-engineer .login-fields > button {
+  color: #c2410c;
+}
+
+.login-card.kind-manager .login-fields > button {
+  color: #166534;
+}
+
+/* 한글 줄바꿈을 낱말 단위로 ('실장)'만 다음 줄로 떨어지지 않게) */
+.login-card {
+  word-break: keep-all;
+}
+
+.login-period .nowrap,
+.login-footer .login-copy {
+  white-space: nowrap;
 }
 
 .login-error {
@@ -1221,9 +1260,19 @@ optgroup {
 
 .login-footer {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
   font-size: 12px;
   opacity: 0.9;
   line-height: 1.7;
+}
+
+.login-footer a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .login-demo {
