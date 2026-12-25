@@ -6470,23 +6470,47 @@ select.pf-input { cursor: pointer; }
   font-size: 16px;
 }
 
-/* 기사모바일: 현장에서 누르기 쉽게 작은 버튼 키움 (달 이동·오늘·보고) */
-.engineer-app .btn-month-nav {
+/* 기사모바일: 현장에서 누르기 쉽게 작은 버튼 키움 (달 이동·오늘·보고) — '기존 스타일'(classic)을 고른 기기는 예전 크기 */
+.engineer-app:not(.classic) .btn-month-nav {
   width: 40px;
   height: 40px;
   font-size: 18px;
 }
-.engineer-app .btn-today-sm {
+.engineer-app:not(.classic) .btn-today-sm {
   min-height: 40px;
   padding: 6px 14px;
   font-size: 15px;
 }
-.engineer-app .engineer-report .btn-confirm {
+.engineer-app:not(.classic) .engineer-report .btn-confirm {
   min-height: 44px;
   min-width: 72px;
 }
-.engineer-app .engineer-header .btn-logout {
+.engineer-app:not(.classic) .engineer-header .btn-logout {
   min-height: 36px;
   padding: 6px 12px;
   font-size: 14px;
+}
+
+/* 기사모바일 휴무 설정 맨 아래: 기존 스타일 ↔ 새 스타일 */
+.engineer-style-switch {
+  margin: 18px 0 8px;
+  padding: 12px;
+  border: 1px dashed #c9d3e3;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+}
+.engineer-style-switch button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.engineer-style-switch .sub-text {
+  margin-top: 6px;
 }

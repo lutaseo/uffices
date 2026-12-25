@@ -17,6 +17,26 @@ import PaintScope from '../components/PaintScope.jsx';
 import InstallCard from '../components/InstallCard.jsx';
 import MapLink from '../components/MapLink.jsx';
 
+// 기사모바일 '기존 스타일' (이 기기에만 기억): 처음 화면 달력, 예전 버튼 크기, 상세 빈 칸도 표시, 로그아웃 확인 없음
+//   휴무 설정 맨 아래 버튼으로 바꿈 — 바꾸면 화면을 새로 불러와 처음부터 그 스타일로
+const CLASSIC_KEY = 'vb.engineerClassic';
+const isClassic = () => {
+  try {
+    return localStorage.getItem(CLASSIC_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const setClassic = (on) => {
+  try {
+    if (on) localStorage.setItem(CLASSIC_KEY, '1');
+    else localStorage.removeItem(CLASSIC_KEY);
+  } catch {
+    // 저장소를 못 쓰는 브라우저면 바꿀 수 없음 (새 스타일 그대로)
+  }
+  window.location.reload();
+};
+
 // 기사모바일: 기사 계정으로 로그인하면 이 화면만 보입니다 (휴대폰 화면 기준).
 export default function EngineerApp({ route }) {
   const { user, company, logout } = useAuth();
@@ -34,7 +54,7 @@ export default function EngineerApp({ route }) {
   const setTab = (t) => navigate(t === 'off' ? '/m/off' : '/m');
 
   return (
-    <div className="engineer-app">
+    <div className={`engineer-app ${isClassic() ? 'classic' : ''}`}>
       <header className="engineer-header">
         <div>
           <strong>{company?.name} 기사모바일</strong>
@@ -49,7 +69,7 @@ export default function EngineerApp({ route }) {
           type="button"
           className="btn-logout"
           onClick={async () => {
-            if (!window.confirm('로그아웃할까요?')) return; // 머리줄 버튼이라 실수로 누르기 쉬움
+            if (!isClassic() && !window.confirm('로그아웃할까요?')) return; // 머리줄 버튼이라 실수로 누르기 쉬움
             const back = loginEntry() === 'engineer' ? '/m' : '/'; // 기사모바일(/m)로 들어왔으면 기사 로그인 화면으로
             await logout();
             navigate(back, { replace: true });
@@ -68,7 +88,7 @@ export default function EngineerApp({ route }) {
 }
 
 // 상세 화면에 갔다 돌아와도 보던 달력·날짜 그대로
-const memo = { view: 'upcoming', date: null, ym: null }; // 처음엔 '오늘 이후 30일' 목록 (다음 일정이 바로 보이게)
+const memo = { view: isClassic() ? 'calendar' : 'upcoming', date: null, ym: null }; // 처음엔 '오늘 이후 30일' 목록 (다음 일정이 바로 보이게), 기존 스타일은 달력
 
 // 달력 칸 만들기 (앞쪽 빈칸 + 그달 날짜)
 function monthCells(year, month) {
@@ -647,6 +667,7 @@ function ContractView({ id, step }) {
   const list = data.contracts;
   const c = list.find((x) => x.id === selectedId) || list[0];
   const mine = c.schedules.filter((s) => s.mine);
+  const showEmpty = isClassic(); // 기존 스타일: 값 없는 줄도 표시
 
   return (
     <div className="engineer-body engineer-detail">
@@ -673,13 +694,13 @@ function ContractView({ id, step }) {
               {siteText(c)} <MapLink name={c.aptName} />
             </td>
           </tr>
-          {c.moveInDate && (
+          {(showEmpty || c.moveInDate) && (
             <tr>
               <th>입주예정일</th>
               <td colSpan={5}>{c.moveInDate}</td>
             </tr>
           )}
-          {c.customerNote && (
+          {(showEmpty || c.customerNote) && (
             <tr>
               <th>고객 참고사항</th>
               <td colSpan={5} className="pre-wrap">{c.customerNote}</td>
@@ -733,7 +754,7 @@ function ContractView({ id, step }) {
               ))}
             </td>
           </tr>
-          {(c.lineItems?.length > 0 || c.items) && (
+          {(showEmpty || c.lineItems?.length > 0 || c.items) && (
             <tr>
               <th>패키지</th>
               <td colSpan={3}>
@@ -763,7 +784,7 @@ function ContractView({ id, step }) {
               </div>
             </td>
           </tr>
-          {c.engineerNote && (
+          {(showEmpty || c.engineerNote) && (
             <tr>
               <th>기사전달사항</th>
               <td colSpan={5} className="pre-wrap">{c.engineerNote}</td>
@@ -953,6 +974,21 @@ function MyOffs() {
       )}
       {/* 기사님에게만 보이는 곳: 기사모바일을 앱으로 설치 */}
       <InstallCard code={company?.code} app="engineer" />
+      <div className="engineer-style-switch">
+        {isClassic() ? (
+          <>
+            <button type="button" onClick={() => setClassic(false)}>새 스타일로 바꾸기</button>
+            <div className="sub-text">처음 화면 '오늘 이후 30일', 큰 버튼, 빈 칸 숨김</div>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => window.confirm('기존 스타일(처음 화면 달력, 예전 버튼 크기)로 돌아갈까요?\n이 휴대폰에만 적용되고, 언제든 여기서 다시 바꿀 수 있습니다.') && setClassic(true)}>
+              기존 스타일로 돌아가기
+            </button>
+            <div className="sub-text">이 휴대폰에만 적용 · 언제든 다시 바꿀 수 있음</div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
