@@ -46,6 +46,10 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
   const { company } = useAuth();
   const brands = company?.brands?.length ? company.brands : BRANDS; // 업체에 등록된 브랜드
   const [draft, setDraft] = useState(filter);
+  // 휴대폰: 날짜·선택칸 줄은 접어 둠 (첫 계약이 바로 보이게) — 이름·전화·아파트 찾기 줄은 늘 보임. PC·태블릿은 CSS 로 늘 펼침
+  const [open, setOpen] = useState(false);
+  const moreKeys = ['startDate', 'endDate', 'brand', 'category', 'receptionType', 'status', 'workType', 'esignStatus', 'ownerId', 'engineerId'];
+  const moreCount = moreKeys.filter((k) => filter[k]).length + (filter.sort && filter.sort !== EMPTY_FILTER.sort ? 1 : 0);
 
   const set = (name, value) => setDraft((prev) => ({ ...prev, [name]: value }));
 
@@ -104,9 +108,9 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
   );
 
   return (
-    <div className="filter-box">
+    <div className={`filter-box ${open ? 'more-open' : ''}`}>
       <form onSubmit={handleSubmit}>
-        <div className="filter-row">
+        <div className="filter-row filter-more">
           <select value={draft.dateType} onChange={(e) => set('dateType', e.target.value)} className="input-select">
             {DATE_TYPES.map((d) => (
               <option key={d.value} value={d.value}>
@@ -138,9 +142,12 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
           <button type="button" className="btn-reset" onClick={handleReset}>
             초기화
           </button>
+          <button type="button" className="btn-filter-more" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+            {open ? '조건 접기 ▲' : `날짜·조건 ${moreCount ? `(${moreCount}개 적용) ` : ''}▼`}
+          </button>
         </div>
 
-        <div className="filter-row">
+        <div className="filter-row filter-more filter-selects">
           {select('brand', '브랜드선택', brands)}
           {select('category', '구분', currentCategories())}
           {select('sort', null, SORT_OPTIONS)}

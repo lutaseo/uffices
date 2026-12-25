@@ -26,12 +26,13 @@ const ESIGN_CLASS = {
 };
 
 // 휴대폰 목록 보기: 'full' 자세히(카드에 모든 항목) / 'compact' 간단히(이름·아파트·계약금액 한 줄) — 기기에 기억
+//   처음(고른 적 없음)은 간단히: 자세히 카드는 한 건이 화면 한 장이라 20건 넘기기 힘듦. [자세히]를 고른 기기는 계속 자세히
 const VIEW_KEY = 'uffice.mobileListView';
 const savedView = () => {
   try {
-    return localStorage.getItem(VIEW_KEY) === 'compact' ? 'compact' : 'full';
+    return localStorage.getItem(VIEW_KEY) === 'full' ? 'full' : 'compact';
   } catch {
-    return 'full';
+    return 'compact';
   }
 };
 

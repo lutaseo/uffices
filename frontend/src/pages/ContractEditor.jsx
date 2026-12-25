@@ -160,23 +160,30 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
   const [signFlow, setSignFlow] = useState(null); // 등록 직후 현장 서명 { ids, saved }
 
   // 작성 중에 뒤로가기·메뉴 등으로 실수로 나가지 않게: 처음 불러온 내용과 달라졌으면 나가기 전에 물어봄
-  //   (저장·취소 버튼으로 나갈 때는 묻지 않음)
+  //   (저장으로 나갈 때는 묻지 않음 — 화면 안 [← 뒤로]·[취소]는 cancel() 에서 물어봄)
   const baseline = useRef(null);
   const latest = useRef({ form, paper, extras });
   latest.current = { form, paper, extras };
   if (form && baseline.current === null) baseline.current = JSON.stringify(form);
   const releaseGuard = useRef(() => {});
+  const unsavedMessage = () => {
+    const { form: f, paper: p, extras: ex } = latest.current;
+    const changed = (f && baseline.current !== null && JSON.stringify(f) !== baseline.current) || p.add.length > 0 || p.remove.length > 0 || ex.length > 0;
+    return changed ? `작성 중인 ${isEdit ? '수정' : '계약'} 내용이 저장되지 않았습니다.\n이 화면에서 나가면 입력한 내용이 사라집니다. 나가시겠습니까?` : null;
+  };
   useEffect(() => {
-    releaseGuard.current = setLeaveGuard(() => {
-      const { form: f, paper: p, extras: ex } = latest.current;
-      const changed = (f && baseline.current !== null && JSON.stringify(f) !== baseline.current) || p.add.length > 0 || p.remove.length > 0 || ex.length > 0;
-      return changed ? `작성 중인 ${isEdit ? '수정' : '계약'} 내용이 저장되지 않았습니다.\n이 화면에서 나가면 입력한 내용이 사라집니다. 나가시겠습니까?` : null;
-    });
+    releaseGuard.current = setLeaveGuard(unsavedMessage);
     return () => releaseGuard.current();
   }, [isEdit]);
   const close = (...args) => {
     releaseGuard.current();
     onClose(...args);
+  };
+  // 화면 안 [← 뒤로]·[취소]: 저장 안 한 내용이 있으면 한 번 묻고 나감 (실수로 눌러 다 지워지지 않게)
+  const cancel = () => {
+    const msg = unsavedMessage();
+    if (msg && !window.confirm(msg)) return;
+    close();
   };
 
   useEffect(() => {
@@ -406,7 +413,7 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
     <div className="page-card contract-editor">
       <div className="page-title-row">
         <h2>계약관리</h2>
-        <button type="button" className="btn-outline-action" style={{ marginLeft: 'auto' }} onClick={() => close()}>
+        <button type="button" className="btn-outline-action" style={{ marginLeft: 'auto' }} onClick={cancel}>
           ← 뒤로
         </button>
       </div>
@@ -831,7 +838,7 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
 
         <div className="form-bottom-btns">
           <button type="submit" className="btn-dark-lg" disabled={saving}>{saving ? '저장 중...' : '확인'}</button>
-          <button type="button" className="btn-dark-lg cancel" onClick={() => close()}>취소</button>
+          <button type="button" className="btn-dark-lg cancel" onClick={cancel}>취소</button>
           {isEdit && (
             <button type="button" className="btn-outline-action" onClick={() => setViewOpen(true)}>계약서 보기 / 서명요청</button>
           )}

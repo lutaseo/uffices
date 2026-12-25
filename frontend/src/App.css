@@ -6605,3 +6605,45 @@ select.pf-input { cursor: pointer; }
     margin-left: auto;
   }
 }
+
+/* 계약 목록 찾기: '날짜·조건' 접기 버튼은 휴대폰에서만 (PC·태블릿은 늘 펼침) */
+.btn-filter-more {
+  display: none;
+}
+@media screen and (max-width: 768px) {
+  .btn-filter-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-box:not(.more-open) .filter-row.filter-more:not(.filter-selects) {
+    display: none;
+  }
+  /* 선택칸 줄은 숨겨도 그 안의 [+ 계약등록]·[엑셀다운로드]는 보이게 */
+  .filter-box:not(.more-open) .filter-row.filter-selects > :not(.filter-actions) {
+    display: none;
+  }
+}
+
+/* 태블릿·휴대폰(손가락 화면): 입력칸 글자 16px — 아이패드·아이폰은 16px 보다 작은 칸을 누르면 화면을 확대해 버림. PC(마우스)는 그대로 */
+@media (hover: none) and (pointer: coarse) {
+  .content input.input-text,
+  .content input.input-search,
+  .content input.input-date,
+  .content input[type='text'],
+  .content input[type='tel'],
+  .content input[type='date'],
+  .content input[type='number'],
+  .content input[type='search'],
+  .content select,
+  .content textarea {
+    font-size: 16px;
+  }
+}
