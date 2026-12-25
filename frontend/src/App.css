@@ -6469,3 +6469,24 @@ select.pf-input { cursor: pointer; }
   margin-top: 10px;
   font-size: 16px;
 }
+
+/* 기사모바일: 현장에서 누르기 쉽게 작은 버튼 키움 (달 이동·오늘·보고) */
+.engineer-app .btn-month-nav {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+.engineer-app .btn-today-sm {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+.engineer-app .engineer-report .btn-confirm {
+  min-height: 44px;
+  min-width: 72px;
+}
+.engineer-app .engineer-header .btn-logout {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
