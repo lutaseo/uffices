@@ -322,7 +322,7 @@ function ContractList({ mode = 'main', engineers }) {
         actions={
           <>
             {!trash && can('contract.create') && (
-              <button type="button" className="btn-dark-lg sm" onClick={() => navigateForward('/contracts/new')}>
+              <button type="button" className="btn-dark-lg sm btn-new-contract" onClick={() => navigateForward('/contracts/new')}>
                 + 계약등록
               </button>
             )}

@@ -70,6 +70,18 @@ export function matchesFilter(c, f) {
     const dates = contractDateOf(c, f.dateType || 'contractDate');
     if (!dates.some((d) => inRange(d, f.startDate, f.endDate))) return false;
   }
+  // 한 칸 찾기(q): 띄어쓴 낱말마다 이름·아파트·동·호 중 하나에 들어 있거나, 숫자(3자리 이상)면 전화번호에 들어 있어야 함
+  //   예) '김민수', '래미안 105동', '7967', '010-1234-5678'
+  if (f.q && f.q.trim()) {
+    const text = [c.customerName, c.aptName, c.dong && `${c.dong}동`, c.ho && `${c.ho}호`].filter(Boolean).join(' ');
+    const phones = `${digitsOnly(c.customerPhone)} ${digitsOnly(c.customerPhone2)}`;
+    const hit = (w) => {
+      if (text.includes(w)) return true;
+      const d = digitsOnly(w);
+      return /^[\d-]+$/.test(w) && d.length >= 3 && phones.includes(d);
+    };
+    if (!f.q.trim().split(/\s+/).every(hit)) return false;
+  }
   if (f.aptName && !c.aptName.includes(f.aptName.trim())) return false;
   if (f.dong && c.dong !== f.dong.trim()) return false;
   if (f.ho && c.ho !== f.ho.trim()) return false;
@@ -540,7 +552,7 @@ async function sampleTarget(companyId) {
 // ============================================================
 
 export const contracts = {
-  // filters: { trash, as(AS관리 목록), dateType, startDate, endDate, aptName, dong, ho, customerName, phone, brand, category,
+  // filters: { trash, as(AS관리 목록), q(한 칸 찾기), dateType, startDate, endDate, aptName, dong, ho, customerName, phone, brand, category,
   //            workType, receptionType, status, esignStatus, ownerId, engineerId, sort }
   async list(filters = {}) {
     const { db, user } = await authorize('contract.view');

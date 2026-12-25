@@ -14,6 +14,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import AptSearchInput from './AptSearchInput.jsx';
 
 export const EMPTY_FILTER = {
+  q: '', // 한 칸 찾기: 이름·전화·아파트·동호
   dateType: 'contractDate',
   startDate: '',
   endDate: '',
@@ -46,9 +47,9 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
   const { company } = useAuth();
   const brands = company?.brands?.length ? company.brands : BRANDS; // 업체에 등록된 브랜드
   const [draft, setDraft] = useState(filter);
-  // 휴대폰: 날짜·선택칸 줄은 접어 둠 (첫 계약이 바로 보이게) — 이름·전화·아파트 찾기 줄은 늘 보임. PC·태블릿은 CSS 로 늘 펼침
+  // 휴대폰: 한 칸 찾기·[검색]만 보이고 나머지(날짜·칸별 찾기·선택칸)는 접어 둠 (첫 계약이 바로 보이게). PC·태블릿은 CSS 로 늘 펼침
   const [open, setOpen] = useState(false);
-  const moreKeys = ['startDate', 'endDate', 'brand', 'category', 'receptionType', 'status', 'workType', 'esignStatus', 'ownerId', 'engineerId'];
+  const moreKeys = ['aptName', 'dong', 'ho', 'customerName', 'phone', 'startDate', 'endDate', 'brand', 'category', 'receptionType', 'status', 'workType', 'esignStatus', 'ownerId', 'engineerId'];
   const moreCount = moreKeys.filter((k) => filter[k]).length + (filter.sort && filter.sort !== EMPTY_FILTER.sort ? 1 : 0);
 
   const set = (name, value) => setDraft((prev) => ({ ...prev, [name]: value }));
@@ -131,11 +132,21 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
         </div>
 
         <div className="filter-row">
-          <AptSearchInput value={draft.aptName} onChange={(v) => set('aptName', v)} className="input-search wide" placeholder="아파트명" />
-          {input('dong', '동', 'input-search narrow')}
-          {input('ho', '호', 'input-search narrow')}
-          {input('customerName', '계약자명')}
-          {input('phone', '계약자 전화번호', 'input-search wide')}
+          <input
+            type="search"
+            enterKeyHint="search"
+            placeholder="한 칸 찾기 — 이름·전화·아파트·동호"
+            value={draft.q || ''}
+            onChange={(e) => set('q', e.target.value)}
+            className="input-search wide filter-q"
+          />
+          <span className="filter-fields">
+            <AptSearchInput value={draft.aptName} onChange={(v) => set('aptName', v)} className="input-search wide" placeholder="아파트명" />
+            {input('dong', '동', 'input-search narrow')}
+            {input('ho', '호', 'input-search narrow')}
+            {input('customerName', '계약자명')}
+            {input('phone', '계약자 전화번호', 'input-search wide')}
+          </span>
           <button type="submit" className="btn-search-submit">
             🔍 검색
           </button>
@@ -143,7 +154,7 @@ export default function SearchFilter({ filter, onSearch, staff = [], engineers =
             초기화
           </button>
           <button type="button" className="btn-filter-more" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-            {open ? '조건 접기 ▲' : `날짜·조건 ${moreCount ? `(${moreCount}개 적용) ` : ''}▼`}
+            {open ? '조건 접기 ▲' : `자세히 찾기 ${moreCount ? `(${moreCount}개 적용) ` : ''}▼`}
           </button>
         </div>
 
