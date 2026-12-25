@@ -6681,3 +6681,60 @@ select.pf-input { cursor: pointer; }
     min-height: 38px;
   }
 }
+
+/* 일정관리 태블릿(769~1199px): 달력 옆 좁은 칸에 상세일정이 끼던 것 → 달력은 화면 폭, 상세일정은 그 아래에 화면 폭으로 */
+@media screen and (min-width: 769px) and (max-width: 1199px) {
+  .schedule-split-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .calendar-left-section {
+    width: 100%;
+  }
+  .schedule-split-layout > .detail-right-section {
+    width: 100%;
+    scroll-margin-top: 10px;
+  }
+}
+
+/* 일정관리 휴대폰 달력 칸: '탄)' 과 기사 이름 사이에서만 줄바꿈(이름은 안 쪼갬), 건수는 2건 이상일 때만 숫자
+   — '김주하 :' / '1건' 처럼 쪼개지지 않게 */
+@media screen and (max-width: 768px) {
+  .calendar-cell .schedule-badge {
+    display: block;
+    word-break: keep-all;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+  }
+  .calendar-cell .schedule-badge .sb-person,
+  .calendar-cell .schedule-badge .sb-count {
+    white-space: nowrap;
+  }
+  .calendar-cell .schedule-badge .sb-count {
+    margin-left: 2px;
+    font-weight: 700;
+  }
+  .calendar-cell .schedule-badge .sb-count.one,
+  .calendar-cell .schedule-badge .sb-sep,
+  .calendar-cell .schedule-badge .sb-unit {
+    display: none;
+  }
+  /* 날짜 옆 '오늘'·'n건' 글자는 칸이 좁아 쪼개짐 → 오늘은 노란 칸으로 이미 보이고 건수는 아래 이름 옆 숫자로 */
+  .calendar-cell .today-label,
+  .calendar-cell .day-total {
+    display: none;
+  }
+}
+
+/* 일정관리 상세일정 위 버튼(휴무 등록·박람회·엑셀·닫기): 손가락 화면에서 누르기 쉽게 */
+@media (hover: none) and (pointer: coarse) {
+  .detail-panel-header .btn-excel-download {
+    min-height: 38px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .detail-panel-header .btn-close-sheet {
+    min-width: 40px;
+    min-height: 38px;
+  }
+}
