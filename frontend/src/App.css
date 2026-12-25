@@ -6549,3 +6549,59 @@ select.pf-input { cursor: pointer; }
 .engineer-style-switch .sub-text {
   margin-top: 6px;
 }
+
+/* 상담실장 태블릿: 계약 상세 표(입금·상세시공)가 오른쪽에서 잘리지 않게 — 칸 여백 줄이고 제목·긴 글은 줄바꿈 */
+@media screen and (min-width: 700px) and (max-width: 1199px) {
+  .consult-mode .page-card .table-responsive > table th,
+  .consult-mode .page-card .table-responsive > table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .consult-mode .page-card .table-responsive > table th {
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .consult-mode .page-card .table-responsive > table td {
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
+/* 상담실장 화면: 계약 상세에서 값이 없는 줄은 숨김 (값을 넣는 건 [수정] 화면) */
+.consult-mode .info-grid tr.empty-row {
+  display: none;
+}
+
+/* 상담실장 휴대폰: 맨 위(날짜·이름·로그아웃)를 한 줄로 줄여 내용이 바로 보이게 */
+@media screen and (max-width: 768px) {
+  .consult-mode .sub-header {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .consult-mode .sub-header .quick-btn-group:empty {
+    display: none;
+  }
+  .consult-mode .sub-header {
+    flex-wrap: nowrap;
+  }
+  .consult-mode .welcome {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px 8px;
+  }
+  .consult-mode .welcome .demo-badge {
+    display: none;
+  }
+  .consult-mode .sub-header .quick-btn-group {
+    flex-shrink: 0;
+  }
+  .consult-mode .sub-header .btn-quick {
+    white-space: nowrap;
+  }
+  .consult-mode .welcome .welcome-hello {
+    display: none;
+  }
+  .consult-mode .welcome .btn-logout {
+    margin-left: auto;
+  }
+}
