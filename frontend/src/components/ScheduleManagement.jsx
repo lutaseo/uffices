@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   contracts as contractApi,
   engineerOffs as offApi,
@@ -54,6 +54,18 @@ export default function ScheduleManagement() {
   const [year, setYear] = useState(saved?.year || now.getFullYear());
   const [month, setMonth] = useState(saved?.month || now.getMonth() + 1);
   const [selectedDate, setSelectedDate] = useState(saved?.selectedDate || null);
+  // 태블릿(769~1199px)은 상세일정이 달력 아래에 열림 → 날짜를 누르면 상세일정까지 내려 줌
+  const detailRef = useRef(null);
+  const scrollToDetail = useRef(false);
+  const pickDate = (dateKey) => {
+    scrollToDetail.current = window.matchMedia?.('(min-width: 769px) and (max-width: 1199px)').matches || false;
+    setSelectedDate(dateKey);
+  };
+  useEffect(() => {
+    if (!scrollToDetail.current || !detailRef.current) return;
+    scrollToDetail.current = false;
+    detailRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [selectedDate]);
   const [items, setItems] = useState([]);
   const [offs, setOffs] = useState([]);
   const [fairList, setFairList] = useState([]); // 박람회 일정 (달력에 초록색)
@@ -326,7 +338,7 @@ export default function ScheduleManagement() {
                   <div
                     key={dateKey}
                     className={`calendar-cell ${dateKey === selectedDate ? 'selected-cell' : ''} ${dateKey === today() ? 'today-cell' : ''}`}
-                    onClick={() => setSelectedDate(dateKey)}
+                    onClick={() => pickDate(dateKey)}
                   >
                     <div className={`day-number ${dow === 0 ? 'sunday' : ''} ${dow === 6 ? 'saturday' : ''}`}>
                       {dateKey === today() ? (
@@ -362,7 +374,22 @@ export default function ScheduleManagement() {
                       {/* 예전 프로그램처럼 그날 기사별 건수를 모두 표시 (기사 배정 안 된 일정은 '미정') */}
                       {summary.map(([k, n]) => (
                         <div key={k} className={`schedule-badge ${k === '미배정' ? 'unassigned' : ''}`}>
-                          {k === '미배정' ? '미정' : k} : {n}건
+                          {/* 휴대폰: '탄)' 과 이름 사이에서만 줄바꿈, 건수는 2건 이상일 때만 숫자 — 글자가 쪼개지지 않게 */}
+                          <span className="sb-name">
+                            {k === '미배정' ? '미정' : k.includes(')') ? (
+                              <>
+                                {k.slice(0, k.indexOf(')') + 1)}
+                                <span className="sb-person">{k.slice(k.indexOf(')') + 1)}</span>
+                              </>
+                            ) : (
+                              k
+                            )}
+                          </span>
+                          <span className={`sb-count ${n === 1 ? 'one' : ''}`}>
+                            <span className="sb-sep"> : </span>
+                            {n}
+                            <span className="sb-unit">건</span>
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -374,7 +401,7 @@ export default function ScheduleManagement() {
         </div>
 
         {selectedDate && (
-          <div className="detail-right-section mobile-bottom-sheet">
+          <div className="detail-right-section mobile-bottom-sheet" ref={detailRef}>
             <div className="detail-panel-header">
               <div className="left-title">
                 <button type="button" className="btn-reload" title="새로고침" onClick={load}>🔄</button>
