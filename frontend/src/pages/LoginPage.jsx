@@ -78,7 +78,21 @@ export default function LoginPage({ companyCode = '', kind = 'staff' }) {
   const [company, setCompany] = useState(undefined); // undefined: 확인 중, null: 없는 주소
   useEffect(() => {
     if (!companyCode) return;
-    companies.publicInfo(companyCode).then(setCompany).catch(() => setCompany(null));
+    // 서버가 잠깐 바쁘거나 통신이 끊겨 못 받아 온 것은 '없는 업체'가 아님 — 로그인 칸은 열어 두고 몇 번 다시 물어봄
+    let alive = true;
+    let timer;
+    const ask = (left) =>
+      companies
+        .publicInfo(companyCode)
+        .then((c) => alive && setCompany(c))
+        .catch(() => {
+          if (alive && left > 0) timer = setTimeout(() => ask(left - 1), 1500);
+        });
+    ask(3);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [companyCode]);
   // 탭 이름: 업체 주소 없으면 운영자 로그인
   const shortName = !companyCode ? 'VerityBase 운영자' : `${company?.name || ''} ${kind === 'engineer' ? '기사' : kind === 'manager' ? '상담' : ''}`.trim();
