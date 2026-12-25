@@ -386,6 +386,10 @@ function AsReportForm({ s, onReported }) {
     return <div className="sub-text">보고: {s.mobileStatus || 'AS 완료'}{s.mobileMemo ? ` · ${s.mobileMemo}` : ''}</div>;
   }
   const report = async () => {
+    if (!d.mobileStatus) {
+      if (!s.mobileStatus) return alert('상태를 골라 주세요. (예: 시공완료)');
+      if (!window.confirm(`보고한 상태(${s.mobileStatus})를 '입력 전'으로 되돌릴까요?`)) return;
+    }
     if (d.mobileStatus === '시공완료' && !window.confirm('시공완료로 보고하면 이 AS 가 완료 처리됩니다. 보고할까요?')) return;
     try {
       await engineerApp.reportAs(s.contractId, s.asIndex, d);
@@ -447,6 +451,11 @@ function ScheduleCard({ s, onReported }) {
 // 현장 보고 (상태 + 메모) → 사무실 계약서 '모바일웹' 칸에 표시
 //   '시공완료'를 고르면 시공 범위 체크(한 것 / 못 한 것) + 사용 자재·색상 → 사무실에 '시공 기록'(누가·언제·무엇을·무엇으로)
 const scopeKey = (g, p) => `${g}|${p}`;
+// '직접 적기' 칸 높이: 처음엔 4줄, 쓴 줄 수(긴 줄은 약 20자마다 한 줄로 셈)만큼 늘어남, 최대 16줄
+const noteRows = (text) => {
+  const lines = String(text || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 20)), 0);
+  return Math.min(16, Math.max(4, lines + 1));
+};
 // 시공완료 보고: 항목마다 완료 체크(기본 체크) + 자재·색상 + 작업자(팀장), 함께한 사람, 직접 적기
 function ReportForm({ contractId, step, onReported }) {
   const { handleError, company } = useAuth();
@@ -487,6 +496,10 @@ function ReportForm({ contractId, step, onReported }) {
   const completing = d.mobileStatus === '시공완료' && currentHasFeature('workRecord'); // 기능 꺼진 업체는 기록 칸 없이 상태만 보고 / 상품이 없는 계약도 자재·함께한 사람·직접 적기 칸은 나옴
 
   const report = async () => {
+    if (!d.mobileStatus) {
+      if (!step.mobileStatus) return alert('상태를 골라 주세요. (예: 시공완료)');
+      if (!window.confirm(`보고한 상태(${step.mobileStatus})를 '입력 전'으로 되돌릴까요?`)) return;
+    }
     const items = scope.flatMap((g) => g.parts.map((p) => ({ text: p, ...(rows[scopeKey(g.group, p)] || { done: true }) })));
     const undone = items.filter((x) => !x.done).map((x) => x.text);
     if (completing && undone.length && !window.confirm(`체크하지 않은 항목 ${undone.length}개는 '미시공'으로 사무실에 보고됩니다.\n${undone.join(', ')}\n\n보고할까요?`)) return;
@@ -574,13 +587,14 @@ function ReportForm({ contractId, step, onReported }) {
           </datalist>
           <textarea
             className="input-text full scope-note"
-            rows={13}
+            rows={noteRows(note)}
             placeholder="직접 적기 (예: 고객 요청으로 현관 추가 시공, 샤워벽은 다음 방문)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={1000}
           />
           {scope.length > 0 && <div className="sub-text">못 한 항목만 체크를 풀어 주세요. 작업자를 비워 두면 보고하는 본인으로 기록됩니다.</div>}
+          <button type="button" className="btn-confirm btn-report-bottom" onClick={report}>시공완료 보고</button>
         </div>
       )}
       {step.workRecord && d.mobileStatus === '시공완료' && <WorkRecord record={step.workRecord} />}
