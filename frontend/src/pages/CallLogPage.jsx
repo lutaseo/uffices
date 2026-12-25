@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { callLogs } from '../api/index.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -16,6 +16,22 @@ export default function CallLogPage() {
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [formOpen, setFormOpen] = useState(false); // 휴대폰: 입력칸은 접어 두고 버튼으로 펼침 (목록이 바로 보이게). PC·태블릿은 늘 펼침
+  const formRef = useRef(null);
+  const memoRef = useRef(null);
+  // [수정]: 입력칸으로 화면을 올리고 메모에 바로 커서 — 아래쪽 기록을 눌러도 무엇이 바뀌었는지 보이게
+  const startEdit = (r) => {
+    setForm({ id: r.id, phone: r.phone, name: r.name || '', memo: r.memo });
+    setFormOpen(true);
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      memoRef.current?.focus({ preventScroll: true });
+    });
+  };
+  const cancelEdit = () => {
+    setForm(emptyForm());
+    setFormOpen(false);
+  };
 
   const load = useCallback((query) => callLogs.list({ q: query }).then(setRows).catch(handleError), [handleError]);
   // 글자를 칠 때마다 바로 찾기 (조금 기다렸다가)
@@ -30,6 +46,7 @@ export default function CallLogPage() {
     try {
       await callLogs.save(form);
       setForm(emptyForm());
+      setFormOpen(false);
       await load(q);
     } catch (err) {
       handleError(err);
@@ -59,7 +76,7 @@ export default function CallLogPage() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="🔍 전화번호 검색 (가운데 4자리 또는 뒷자리 4자리) · 이름 · 메모"
+          placeholder="🔍 전화번호 4자리 · 이름 · 메모로 찾기"
           inputMode="search"
         />
         {q && (
@@ -69,7 +86,17 @@ export default function CallLogPage() {
         )}
       </div>
 
-      <form className="call-form" onSubmit={submit}>
+      {!form.id && (
+        <button type="button" className="btn-call-form-toggle" onClick={() => setFormOpen((v) => !v)} aria-expanded={formOpen}>
+          {formOpen ? '입력칸 접기 ▲' : '✏️ 통화내역 적기 ▼'}
+        </button>
+      )}
+      <form ref={formRef} className={`call-form ${form.id ? 'editing' : ''} ${formOpen || form.id ? 'open' : ''}`} onSubmit={submit}>
+        {form.id && (
+          <div className="call-edit-banner">
+            ✏️ <b>{form.phone}</b> 기록을 <b>수정</b>하는 중입니다. 새 통화를 적으려면 [취소]를 누르세요.
+          </div>
+        )}
         <div className="call-form-row">
           <label>
             <span>전화번호</span>
@@ -83,6 +110,7 @@ export default function CallLogPage() {
         <label className="call-memo">
           <span>통화 메모</span>
           <textarea
+            ref={memoRef}
             className="input-text full"
             rows={3}
             value={form.memo}
@@ -96,7 +124,7 @@ export default function CallLogPage() {
             {form.id ? '수정 저장' : '+ 통화내역 입력'}
           </button>
           {form.id && (
-            <button type="button" className="btn-dark-lg sm cancel" onClick={() => setForm(emptyForm())}>
+            <button type="button" className="btn-dark-lg sm cancel" onClick={cancelEdit}>
               취소
             </button>
           )}
@@ -113,7 +141,10 @@ export default function CallLogPage() {
         {rows.map((r) => (
           <li key={r.id} className={form.id === r.id ? 'editing' : ''}>
             <div className="call-item-head">
-              <strong>{r.phone}</strong>
+              {/* 번호를 누르면 바로 전화 (휴대폰) */}
+              <a className="call-tel" href={`tel:${String(r.phone).replace(/[^\d+]/g, '')}`}>
+                📞 {r.phone}
+              </a>
               {r.name && <span>{r.name}</span>}
               <span className="sub-text">
                 {when(r.createdAt)}
@@ -121,7 +152,7 @@ export default function CallLogPage() {
                 {r.updatedAt ? ' · 수정됨' : ''}
               </span>
               <span className="call-item-btns">
-                <button type="button" className="btn-link" onClick={() => setForm({ id: r.id, phone: r.phone, name: r.name || '', memo: r.memo })}>
+                <button type="button" className="btn-link" onClick={() => startEdit(r)}>
                   수정
                 </button>
                 <button type="button" className="btn-text-danger" onClick={() => remove(r)}>
