@@ -737,6 +737,24 @@ export default function ContractEditor({ contractId, prefillFrom, prefillCategor
           </tbody>
         </table>
 
+        {/* 새 계약: 기본 시공의 '시공 등록 ①'(시공일·시간·담당)을 입금 내역 바로 아래에서 바로 입력 (기능 scheduleInline)
+            — 아래 [시공정보]의 ①과 같은 칸(form.schedules[0])이라 어느 쪽에서 넣어도 같이 바뀜. 계약 수정 때는 [시공정보]에만 */}
+        {!isEdit && canSchedule && currentHasFeature('scheduleInline') && form.schedules[0] && (
+          <table className="form-grid-table extra-work-schedule primary-schedule-inline">
+            <tbody>
+              <tr className="schedule-step-row">
+                <ScheduleStep i={0} s={form.schedules[0]} name="assign-inline-0" category={form.category} onPatch={(patch) => setStep(0, patch)} {...stepCtx} />
+              </tr>
+              <tr>
+                <td className="label-col">일정</td>
+                <td className="input-col" colSpan={3}>
+                  <span className="sub-text">이 시공({form.category})의 1회차 시공일·담당 기사입니다. 아래 [시공정보]의 ①과 같은 칸이라 같이 바뀝니다. ②·③회차는 [시공정보]에서 넣어 주세요.</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        )}
+
         {/* ---------------- 3-1. 추가 시공 (새 계약만) — 같은 고객·현장에 다른 시공을 함께 등록 ---------------- */}
         {!isEdit &&
           extras.map((w, k) => (
