@@ -2773,3 +2773,14 @@ test('두 업체가 같은 순간에 계약 등록 (업체별 따로 저장): �
   assert.equal(new Set(noA).size, 25, '업체 A 계약번호 겹침 없음');
   assert.equal(new Set(noB).size, 25, '업체 B 계약번호 겹침 없음');
 });
+
+test('[더좋은집] 기본으로 켜지는 기능(onFor): 더좋은집만 켜짐, 운영자가 끄면 꺼짐, 다른 업체는 꺼짐', async () => {
+  const { hasFeature } = await import('../frontend/src/constants.js');
+  for (const key of ['scheduleInline', 'fairAlways']) {
+    assert.equal(hasFeature({ name: '더좋은집' }, key), true);
+    assert.equal(hasFeature({ name: '더 좋은집' }, key), true);
+    assert.equal(hasFeature({ name: '더좋은집', features: { [key]: false } }, key), false);
+    assert.equal(hasFeature({ name: '신화탄성' }, key), false);
+    assert.equal(hasFeature({ name: '신화탄성', features: { [key]: true } }, key), true);
+  }
+});
