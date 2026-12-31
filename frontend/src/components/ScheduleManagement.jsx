@@ -139,7 +139,8 @@ export default function ScheduleManagement() {
   const fairOnly = filter.category === FAIR_ONLY;
   const showWork = !fairOnly && filter.view !== 'off';
   const showOff = !fairOnly && filter.view !== 'work';
-  const showFair = !filter.view && (fairOnly || !filter.category);
+  // 기능 fairAlways(더좋은집): 줄눈·청소 등 시공 구분을 골라도 박람회 일정은 항상 보임
+  const showFair = !filter.view && (fairOnly || !filter.category || currentHasFeature('fairAlways'));
 
   const byDate = useMemo(() => {
     const map = {};
